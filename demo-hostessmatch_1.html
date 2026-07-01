@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hostess NOW">
+<meta name="theme-color" content="#120D1B">
+<title>Hostess NOW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{
+  --bg:#120D1B;--surface:#1E1730;--surface-2:#281F3D;--surface-3:#332A4A;
+  --fux:#E91E8C;--fux-soft:#3A1530;--blu:#3D6BFF;--blu-soft:#172548;
+  --text:#F3ECE0;--text-muted:#A79BBF;--text-faint:#766C8C;
+  --border:rgba(255,255,255,0.08);--ok:#22C97A;--ok-soft:#0F2E1C;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:radial-gradient(circle at 18% 0%,#241A3A,transparent 55%),radial-gradient(circle at 85% 15%,#2A1B2E,transparent 45%),var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;padding:28px 14px 60px;}
+.wrap{max-width:980px;margin:0 auto;}
+/* HEADER */
+header.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:26px;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(155deg,var(--fux),var(--blu));display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-style:italic;font-weight:700;color:#fff;font-size:13px;letter-spacing:.5px;}
+.brand-name{font-family:'Fraunces',serif;font-style:italic;font-weight:500;font-size:22px;}
+.brand-sub{font-size:11px;color:var(--text-faint);}
+.role-switch{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px;gap:4px;}
+.role-switch button{border:none;background:transparent;color:var(--text-muted);font-family:inherit;font-size:13px;font-weight:600;padding:8px 16px;border-radius:999px;cursor:pointer;transition:all .2s;}
+.role-switch button.active{background:var(--fux);color:#fff;}
+/* LAYOUT */
+.stage{display:grid;grid-template-columns:290px 1fr;gap:24px;align-items:start;}
+@media(max-width:740px){.stage{grid-template-columns:1fr;}.side-info{order:2;}}
+.side-info{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px;}
+.side-info .ey{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--fux);margin-bottom:7px;font-weight:600;}
+.side-info h3{font-family:'Fraunces',serif;font-weight:500;font-size:18px;margin:0 0 9px;line-height:1.3;}
+.side-info p{font-size:13px;color:var(--text-muted);line-height:1.6;margin:0 0 14px;}
+.legend{display:flex;flex-direction:column;gap:9px;margin-top:16px;}
+.legend-item{display:flex;gap:9px;align-items:center;font-size:12.5px;color:var(--text-muted);}
+.ldot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.stat-row{display:flex;gap:9px;margin-top:16px;}
+.stat-box{flex:1;background:var(--surface-2);border-radius:11px;padding:11px;text-align:center;}
+.stat-box .num{font-family:'Fraunces',serif;font-size:22px;color:var(--fux);}
+.stat-box .lbl{font-size:10px;color:var(--text-faint);margin-top:2px;text-transform:uppercase;letter-spacing:.4px;}
+/* PHONE */
+.phone-shell{display:flex;justify-content:center;}
+.phone{width:100%;max-width:370px;background:var(--surface);border:1px solid var(--border);border-radius:30px;padding:13px 13px 0;position:relative;overflow:hidden;box-shadow:0 28px 56px -18px rgba(0,0,0,.65);}
+.notch{width:80px;height:5px;background:#0B0712;border-radius:4px;margin:0 auto 13px;}
+.screen-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.screen-title{font-family:'Fraunces',serif;font-style:italic;font-size:16px;}
+.screen-title small{display:block;font-family:'Plus Jakarta Sans';font-style:normal;font-size:10.5px;color:var(--text-faint);margin-top:2px;}
+.icon-btn{height:32px;padding:0 12px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;}
+/* CARD STACK */
+.card-stack{position:relative;height:460px;margin-bottom:12px;}
+.swipe-card{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:var(--surface-2);border:1px solid var(--border);cursor:grab;user-select:none;transition:transform .35s ease,opacity .35s ease;}
+.swipe-card:active{cursor:grabbing;}
+.swipe-card img{width:100%;height:60%;object-fit:cover;display:block;pointer-events:none;}
+.card-info{padding:12px 14px 14px;}
+.card-info .name-row{display:flex;align-items:baseline;gap:7px;margin-bottom:4px;}
+.card-info .cname{font-family:'Fraunces',serif;font-size:18px;}
+.card-info .cage{color:var(--text-faint);font-size:13px;}
+.card-info .cloc{font-size:12px;color:var(--text-muted);margin-bottom:8px;}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;}
+.tag{font-size:10.5px;padding:3px 9px;border-radius:999px;background:var(--surface-3);color:var(--text-muted);border:1px solid var(--border);}
+.stamp{position:absolute;top:22px;padding:6px 12px;border-radius:7px;font-family:'Fraunces',serif;font-weight:700;font-size:17px;border:3px solid;opacity:0;letter-spacing:1px;pointer-events:none;text-transform:uppercase;}
+.stamp.like{left:16px;color:var(--fux);border-color:var(--fux);transform:rotate(-18deg);}
+.stamp.nope{right:16px;color:var(--blu);border-color:var(--blu);transform:rotate(18deg);}
+.action-row{display:flex;justify-content:center;gap:16px;margin-bottom:14px;align-items:center;}
+.action-btn{width:52px;height:52px;border-radius:50%;border:1px solid var(--border);background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;letter-spacing:.3px;cursor:pointer;transition:transform .13s,box-shadow .13s;}
+.action-btn:active{transform:scale(.88);}
+.action-btn:hover{box-shadow:0 4px 18px -6px currentColor;}
+.action-btn.nope{color:var(--blu);border-color:rgba(61,107,255,.35);}
+.action-btn.nope:hover{background:var(--blu-soft);}
+.action-btn.like{color:var(--fux);border-color:rgba(233,30,140,.35);width:64px;height:64px;}
+.action-btn.like:hover{background:var(--fux-soft);}
+.action-btn.info{color:var(--text-faint);width:40px;height:40px;}
+.btn-label{font-size:9.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;line-height:1;}
+/* BOTTOM NAV */
+.bottom-nav{display:flex;justify-content:space-around;border-top:1px solid var(--border);padding:12px 2px 14px;margin:0 -13px;}
+.nav-item{display:flex;align-items:center;justify-content:center;color:var(--text-faint);font-size:11px;font-weight:600;cursor:pointer;transition:color .15s;padding:6px 8px;border-radius:8px;}
+.nav-item.active{color:var(--fux);}
+/* EMPTY STATE */
+.empty-state{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--text-muted);padding:0 28px;}
+.empty-state .ebig{font-family:'Fraunces',serif;font-size:18px;color:var(--text);margin-bottom:7px;}
+/* MATCH LIST */
+.match-list{padding:2px 0 6px;height:460px;overflow-y:auto;}
+.match-row{display:flex;align-items:center;gap:11px;padding:9px 4px;border-bottom:1px solid var(--border);}
+.match-row img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0;}
+.match-row .minfo{flex:1;min-width:0;}
+.match-row .mname{font-weight:600;font-size:13.5px;}
+.match-row .mpreview{font-size:11.5px;color:var(--text-faint);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.match-row .mtime{font-size:10px;color:var(--text-faint);flex-shrink:0;}
+.match-row .mact{display:flex;gap:5px;flex-shrink:0;}
+.match-row .mact button{border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);font-size:10.5px;padding:4px 8px;border-radius:7px;cursor:pointer;font-family:inherit;}
+.match-row .mact button:hover{border-color:var(--fux);color:var(--fux);}
+.badge-reset{border-color:rgba(255,100,100,.3)!important;color:rgba(255,100,100,.7)!important;}
+/* CHAT */
+.chat-view{height:460px;display:flex;flex-direction:column;}
+.chat-head{display:flex;align-items:center;gap:9px;padding-bottom:9px;border-bottom:1px solid var(--border);margin-bottom:9px;}
+.chat-head img{width:34px;height:34px;border-radius:50%;object-fit:cover;}
+.chat-head .cn{font-weight:600;font-size:13px;}
+.chat-head .cs{font-size:10.5px;color:var(--ok);}
+.chat-body{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:2px;}
+.bubble{max-width:78%;padding:8px 12px;border-radius:13px;font-size:12.5px;line-height:1.45;}
+.bubble.them{background:var(--surface-2);align-self:flex-start;border-bottom-left-radius:3px;}
+.bubble.me{background:var(--fux);color:#fff;align-self:flex-end;border-bottom-right-radius:3px;}
+.chat-input{display:flex;gap:7px;margin-top:9px;}
+.chat-input input{flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:9px 13px;color:var(--text);font-size:12.5px;font-family:inherit;}
+.chat-input input::placeholder{color:var(--text-faint);}
+.chat-send{padding:0 13px;height:36px;border-radius:999px;background:var(--fux);border:none;color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;flex-shrink:0;font-family:inherit;}
+/* PROFILE */
+.profile-view{height:460px;overflow-y:auto;padding-right:2px;}
+.profile-hero{position:relative;border-radius:16px;overflow:hidden;margin-bottom:12px;}
+.profile-hero img{width:100%;height:160px;object-fit:cover;display:block;}
+.profile-hero .pname{position:absolute;bottom:9px;left:13px;font-family:'Fraunces',serif;font-size:20px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.5);}
+.profile-hero .edit-hero-btn{position:absolute;top:9px;right:9px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer;font-family:inherit;}
+.pblock{background:var(--surface-2);border-radius:13px;padding:12px 14px;margin-bottom:9px;border:1px solid var(--border);}
+.pblock-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.plabel{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--fux);font-weight:600;}
+.edit-inline{font-size:10.5px;color:var(--blu);cursor:pointer;background:none;border:none;font-family:inherit;padding:0;}
+.pval{font-size:13px;color:var(--text);line-height:1.55;}
+.avail-chip{display:inline-flex;align-items:center;gap:5px;background:var(--blu-soft);color:var(--blu);font-size:11.5px;padding:5px 11px;border-radius:999px;}
+/* FEEDBACK */
+.feedback-box{display:flex;align-items:center;gap:11px;background:var(--surface-2);border-radius:13px;padding:12px 14px;margin-bottom:9px;border:1px solid var(--border);}
+.feedback-circle{width:44px;height:44px;border-radius:50%;flex-shrink:0;background:conic-gradient(var(--fux) calc(var(--pct,96)*1%),var(--surface-3) 0);display:flex;align-items:center;justify-content:center;}
+.feedback-circle span{width:34px;height:34px;border-radius:50%;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;}
+.feedback-text .ftitle{font-size:13px;font-weight:600;}
+.feedback-text .fsub{font-size:11px;color:var(--text-faint);margin-top:1px;}
+/* CHIPS */
+.chip-toggle{display:flex;flex-wrap:wrap;gap:6px;}
+.chip-opt{font-size:11px;padding:5px 11px;border-radius:999px;cursor:pointer;background:var(--surface-3);color:var(--text-muted);border:1px solid var(--border);transition:all .13s;}
+.chip-opt.on{background:var(--fux-soft);color:var(--fux);border-color:var(--fux);}
+/* FIELD GRID */
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.field-grid .full{grid-column:1/-1;}
+.flabel{font-size:9.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;}
+.fval{font-size:12.5px;color:var(--text);}
+/* FORMS */
+.form-field{margin-bottom:10px;}
+.form-field label{display:block;font-size:10.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;}
+.form-field input,.form-field select,.form-field textarea{width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-family:inherit;font-size:12.5px;padding:8px 11px;border-radius:9px;outline:none;}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--fux);}
+.form-field textarea{resize:none;height:56px;}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.form-submit{width:100%;background:var(--fux);color:#fff;border:none;border-radius:999px;padding:11px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;margin-top:3px;}
+.form-danger{width:100%;background:transparent;color:rgba(255,80,80,.7);border:1px solid rgba(255,80,80,.25);border-radius:999px;padding:10px;font-size:12.5px;cursor:pointer;font-family:inherit;margin-top:6px;}
+/* SECTION HEAD */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:14px 0 9px;}
+.section-head h4{font-family:'Fraunces',serif;font-weight:500;font-size:14.5px;}
+.add-btn{background:var(--fux);color:#fff;border:none;border-radius:999px;padding:6px 13px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;}
+/* JOB ROWS */
+.job-row{background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 12px;margin-bottom:8px;cursor:pointer;transition:border-color .15s;}
+.job-row:hover{border-color:rgba(233,30,140,.3);}
+.jtop{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;}
+.jtitle{font-weight:700;font-size:13px;}
+.jpay{font-size:11.5px;color:var(--fux);font-weight:700;}
+.jmeta{font-size:11px;color:var(--text-faint);}
+.jbadges{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap;}
+.jbadge{font-size:10px;padding:2px 8px;border-radius:999px;}
+.jbadge.match{background:var(--fux-soft);color:var(--fux);}
+.jbadge.wait{background:var(--blu-soft);color:var(--blu);}
+.jbadge.none{background:var(--surface-3);color:var(--text-faint);}
+/* BACK ROW */
+.back-row{display:flex;align-items:center;gap:7px;margin-bottom:11px;cursor:pointer;color:var(--text-muted);font-size:12px;}
+/* PREFERENCES */
+.pref-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--border);}
+.pref-row img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;}
+.pref-row .prinfo{flex:1;}
+.pref-row .prname{font-size:12.5px;font-weight:600;}
+.pref-row .prstate{font-size:10.5px;margin-top:1px;}
+.prstate.match{color:var(--fux);}
+.prstate.wait{color:var(--blu);}
+.pref-row .pract{display:flex;gap:5px;}
+.pref-row .pract button{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--surface-3);color:var(--text-muted);cursor:pointer;font-size:12px;}
+/* MAP */
+.map-view{height:460px;display:flex;flex-direction:column;gap:0;}
+.map-filters-top{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.map-filters-top select{flex:1;min-width:85px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-family:inherit;font-size:11px;padding:7px 8px;border-radius:9px;}
+.cal-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;-webkit-overflow-scrolling:touch;}
+.cal-scroll::-webkit-scrollbar{height:3px;}
+.cal-scroll::-webkit-scrollbar-thumb{background:var(--surface-3);border-radius:4px;}
+.cal-day{flex-shrink:0;width:44px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:5px 4px;text-align:center;cursor:pointer;transition:all .13s;}
+.cal-day .cd-num{font-size:14px;font-weight:700;color:var(--text);}
+.cal-day .cd-mon{font-size:9px;color:var(--text-faint);text-transform:uppercase;margin-top:1px;}
+.cal-day .cd-dot{width:5px;height:5px;border-radius:50%;background:var(--fux);margin:4px auto 0;opacity:0;}
+.cal-day.has-job .cd-dot{opacity:1;}
+.cal-day.active{background:var(--fux);border-color:var(--fux);}
+.cal-day.active .cd-num,.cal-day.active .cd-mon{color:#fff;}
+.cal-day.active .cd-dot{background:#fff;}
+#leaflet-map{width:100%;height:190px;border-radius:13px;overflow:hidden;border:1px solid var(--border);background:var(--surface-2);flex-shrink:0;}
+.map-results{flex:1;overflow-y:auto;margin-top:8px;}
+.map-result-row{display:flex;align-items:center;gap:9px;padding:8px 3px;border-bottom:1px solid var(--border);cursor:pointer;}
+.map-result-row img{width:38px;height:38px;border-radius:9px;object-fit:cover;}
+.rname{font-size:12.5px;font-weight:600;}
+.rsub{font-size:10.5px;color:var(--text-faint);margin-top:1px;}
+.leaflet-popup-content-wrapper{background:var(--surface-2);color:var(--text);border-radius:9px;}
+.leaflet-popup-content{font-family:'Plus Jakarta Sans';font-size:12px;margin:7px 9px;}
+.leaflet-popup-tip{background:var(--surface-2);}
+.map-pin-pop b{color:var(--fux);}
+/* TOAST */
+#toast-host{position:absolute;left:13px;right:13px;bottom:75px;z-index:90;display:flex;flex-direction:column-reverse;gap:7px;pointer-events:none;}
+.toast{background:var(--surface-3);border:1px solid var(--border);border-radius:13px;padding:9px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 10px 24px -8px rgba(0,0,0,.5);animation:ti .28s ease;}
+.toast .tico{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.toast.pref .tico{background:var(--blu-soft);color:var(--blu);}
+.toast.match .tico{background:var(--fux-soft);color:var(--fux);}
+.toast .ttext{font-size:12px;color:var(--text);line-height:1.4;}
+.toast .ttext b{color:var(--fux);}
+@keyframes ti{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(8,5,14,.87);display:none;align-items:center;justify-content:center;z-index:60;padding:18px;}
+.modal-overlay.show{display:flex;}
+.match-modal{text-align:center;max-width:320px;width:100%;}
+.mtitle{font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:36px;color:var(--fux);margin-bottom:5px;}
+.msub{color:var(--text-muted);font-size:13px;margin-bottom:22px;}
+.match-avatars{display:flex;justify-content:center;margin-bottom:22px;}
+.match-avatars img{width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--fux);margin:0 -9px;}
+.mm-btn{width:100%;border-radius:999px;padding:12px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;border:none;margin-top:8px;}
+.mm-btn.primary{background:var(--fux);color:#fff;}
+.mm-btn.ghost{background:transparent;color:var(--text-muted);border:1px solid var(--border);}
+/* VIEW-CARD BTN */
+.view-card-btn{display:inline-block;font-size:11px;color:var(--blu);border:1px solid rgba(61,107,255,.3);border-radius:999px;padding:3px 10px;cursor:pointer;transition:all .13s;background:var(--blu-soft);}
+.view-card-btn:hover{background:var(--blu);color:#fff;}
+
+/* PAYMENT updated */
+.pay-method-fields{margin-bottom:12px;}
+.pay-info-box{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:11px 13px;font-size:11.5px;color:var(--text-muted);line-height:1.55;margin-bottom:12px;}
+.bonifico-detail{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:11px 13px;}
+.bon-row{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:12px;}
+.bon-row:last-child{margin-bottom:0;}
+.bon-row span{color:var(--text-faint);}
+.bon-row b{color:var(--text);font-weight:600;text-align:right;font-size:11.5px;}
+
+/* HOSTESS CARD MODAL */
+.hcard-modal{background:var(--surface);border:1px solid var(--border);border-radius:22px;max-width:380px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;}
+.hcard-topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 14px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.hcard-topbar button{background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted);font-family:inherit;font-size:12px;padding:6px 13px;border-radius:999px;cursor:pointer;}
+#hcard-body{overflow-y:auto;padding:16px 18px;}
+.hcard-gallery{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:16px;}
+.hcard-gallery img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:11px;cursor:pointer;transition:opacity .13s;}
+.hcard-gallery img:hover{opacity:.85;}
+.hcard-section{margin-bottom:14px;}
+.hcard-name{font-family:'Fraunces',serif;font-size:21px;font-weight:500;margin-bottom:3px;}
+.hcard-city{font-size:12.5px;color:var(--text-muted);margin-bottom:7px;}
+.hcard-rating{display:flex;align-items:center;gap:7px;}
+.hcard-stars{color:var(--fux);font-size:15px;letter-spacing:1px;}
+.hcard-rating-val{font-weight:700;font-size:13px;color:var(--text);}
+.hcard-rating-n{font-size:11px;color:var(--text-faint);}
+.hcard-block{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 13px;margin-bottom:10px;}
+.hcard-label{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--fux);font-weight:700;margin-bottom:7px;}
+.hcard-text{font-size:13px;color:var(--text);line-height:1.6;}
+.hcard-exp-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;}
+.hcard-exp-row:last-child{margin-bottom:0;}
+.hcard-exp-year{font-size:11px;color:var(--fux);font-weight:700;min-width:36px;padding-top:1px;}
+.hcard-exp-role{font-size:12.5px;font-weight:600;color:var(--text);}
+.hcard-exp-co{font-size:11.5px;color:var(--text-faint);margin-top:1px;}
+
+/* AVAILAB EDITOR */
+.avail-editor{background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:12px;margin-top:8px;}
+.avail-editor input[type=date]{width:100%;background:var(--surface-3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:12.5px;margin-bottom:8px;}
+
+/* PAYMENT — job list badge */
+.jbadge.paid{background:#0F2E1C;color:#22C97A;}
+
+/* PAYMENT — chat lock */
+.chat-locked-label{font-size:10px;color:var(--text-faint);margin-top:2px;font-style:italic;}
+.match-confirmed-badge{display:inline-block;background:#0F2E1C;color:#22C97A;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:4px;}
+.pay-now-btn{background:var(--fux);color:#fff;border:none;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.locked-chat-btn{background:var(--surface-3);color:var(--text-faint);border:1px solid var(--border);border-radius:7px;padding:5px 10px;font-size:11px;cursor:not-allowed;font-family:inherit;}
+
+/* PAYMENT — job detail section */
+.pay-section{background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:13px 14px;margin-top:14px;}
+.pay-section-hd{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--fux);font-weight:700;margin-bottom:10px;}
+.confirmed-badge{display:inline-block;background:#0F2E1C;color:#22C97A;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:3px;}
+.pay-done-box{background:#0F2E1C;border:1px solid rgba(34,201,122,.2);border-radius:10px;padding:11px 13px;}
+.pay-done-title{font-size:13px;font-weight:700;color:#22C97A;margin-bottom:4px;}
+.pay-done-sub{font-size:11.5px;color:rgba(34,201,122,.75);}
+.pay-pending-box{background:var(--surface-3);border:1px solid var(--border);border-radius:10px;padding:11px 13px;}
+.pay-pending-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px;}
+.pay-pending-sub{font-size:11.5px;color:var(--text-faint);line-height:1.5;margin-bottom:10px;}
+.pay-btn{width:100%;background:var(--fux);color:#fff;border:none;border-radius:999px;padding:10px;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit;}
+
+/* PAYMENT MODAL */
+.pay-modal{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:22px;max-width:340px;width:100%;max-height:90vh;overflow-y:auto;}
+.pay-modal-title{font-family:'Fraunces',serif;font-style:italic;font-weight:600;font-size:22px;color:var(--fux);margin-bottom:5px;}
+.pay-modal-sub{font-size:12px;color:var(--text-muted);line-height:1.5;margin-bottom:16px;}
+.pay-detail-box{background:var(--surface-2);border-radius:11px;padding:11px 13px;margin-bottom:14px;}
+.pay-detail-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:12px;}
+.pay-detail-row:last-child{margin-bottom:0;}
+.pay-detail-row span{color:var(--text-faint);}
+.pay-detail-row b{color:var(--text);font-weight:600;text-align:right;font-size:11.5px;}
+.pay-method-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-faint);margin-bottom:7px;}
+.pay-methods{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.pay-method{background:var(--surface-2);border:1.5px solid var(--border);border-radius:9px;padding:9px 12px;font-size:12.5px;color:var(--text-muted);cursor:pointer;transition:all .13s;}
+.pay-method.active{border-color:var(--fux);color:var(--text);background:var(--fux-soft);}
+.pay-card-fields{margin-bottom:14px;}
+.pay-confirm-btn{width:100%;background:var(--fux);color:#fff;border:none;border-radius:999px;padding:13px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--surface-3);border-radius:8px;}
+
+/* ═══════════════════════════════════════════════════════════
+   MOBILE FULL-SCREEN — iPhone 14 Pro e tutti i telefoni
+   ═══════════════════════════════════════════════════════════ */
+@media (max-width: 768px){
+
+  /* Reset body per full-screen */
+  body{
+    padding:0;
+    min-height:100dvh;
+    overflow:hidden;
+    position:fixed;
+    inset:0;
+    background:var(--bg);
+  }
+  .wrap{max-width:100%;margin:0;padding:0;}
+
+  /* Nascondi elementi desktop */
+  header.top, .side-info{ display:none; }
+  .stage{ display:block;padding:0;margin:0; }
+  .phone-shell{ display:block; }
+
+  /* Il "telefono" diventa lo schermo vero */
+  .phone{
+    max-width:100%;
+    width:100%;
+    border-radius:0;
+    border:none;
+    box-shadow:none;
+    padding:0;
+    height:100dvh;
+    display:flex;
+    flex-direction:column;
+    background:var(--bg);
+    overflow:hidden;
+  }
+
+  /* Nascondi il notch decorativo desktop */
+  .notch{ display:none; }
+
+  /* Header interno dell'app — rispetta Dynamic Island */
+  .mobile-top-bar{
+    display:flex !important;
+    align-items:center;
+    justify-content:space-between;
+    padding: env(safe-area-inset-top, 54px) 16px 10px;
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    flex-shrink:0;
+    gap:10px;
+  }
+  .mobile-brand{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .mobile-brand-mark{
+    width:30px;height:30px;border-radius:9px;
+    background:linear-gradient(155deg,var(--fux),var(--blu));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-style:italic;font-weight:700;
+    color:#fff;font-size:11px;
+  }
+  .mobile-brand-name{
+    font-family:'Fraunces',serif;font-style:italic;font-weight:500;font-size:17px;
+  }
+  .mobile-role-switch{
+    display:flex;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:3px;
+    gap:3px;
+    flex-shrink:0;
+  }
+  .mobile-role-switch button{
+    border:none;background:transparent;color:var(--text-muted);
+    font-family:inherit;font-size:11px;font-weight:700;
+    padding:5px 11px;border-radius:999px;cursor:pointer;transition:all .2s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .mobile-role-switch button.active{background:var(--fux);color:#fff;}
+
+  /* Screen header (titolo schermata) */
+  .screen-hd{
+    padding:10px 16px 8px;
+    flex-shrink:0;
+    background:var(--bg);
+  }
+  .screen-title{font-size:18px;}
+  .screen-title small{font-size:11px;}
+  .icon-btn{font-size:10px;padding:0 10px;height:28px;}
+
+  /* Contenuto viste — fill disponibile */
+  #view-swipe,#view-map,#view-matches,#view-chat,#view-profile{
+    flex:1;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* CARD STACK mobile */
+  .card-stack{
+    flex:1;
+    height:auto !important;
+    margin:0 12px 8px;
+  }
+  .swipe-card{ border-radius:20px; }
+  .swipe-card img{ height:58%; }
+  .card-info .cname{font-size:17px;}
+
+  /* ACTION ROW mobile */
+  .action-row{
+    padding:0 16px 12px;
+    margin:0;
+    flex-shrink:0;
+  }
+  .action-btn{ width:54px;height:54px; }
+  .action-btn.like{ width:66px;height:66px; }
+
+  /* BOTTOM NAV mobile — rispetta home indicator */
+  .bottom-nav{
+    margin:0;
+    padding:10px 4px env(safe-area-inset-bottom, 20px);
+    flex-shrink:0;
+    background:var(--surface);
+    position:relative;
+    z-index:10;
+  }
+  .nav-item{
+    font-size:10px;
+    padding:6px 6px;
+    flex-direction:column;
+    gap:3px;
+  }
+  .nav-item-icon{
+    font-size:18px;
+    line-height:1;
+    display:block;
+  }
+
+  /* MATCH LIST mobile */
+  .match-list{
+    flex:1;
+    height:auto !important;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:0 4px;
+  }
+
+  /* CHAT mobile */
+  .chat-view{
+    flex:1;
+    height:auto !important;
+    padding:0 8px;
+  }
+  .chat-body{
+    -webkit-overflow-scrolling:touch;
+  }
+
+  /* PROFILE mobile */
+  .profile-view{
+    flex:1;
+    height:auto !important;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:0 6px 16px;
+  }
+
+  /* MAP mobile */
+  .map-view{
+    flex:1;
+    height:auto !important;
+    padding:8px 12px 0;
+  }
+  #leaflet-map{ height:180px; }
+
+  /* TOAST mobile */
+  #toast-host{
+    bottom: calc(env(safe-area-inset-bottom, 20px) + 64px);
+    left:12px;right:12px;
+  }
+
+  /* MODALI mobile */
+  .modal-overlay{ padding:0;align-items:flex-end; }
+  .match-modal,.pay-modal,.hcard-modal{
+    border-radius:24px 24px 0 0;
+    max-width:100%;
+    width:100%;
+    padding-bottom:env(safe-area-inset-bottom,20px);
+  }
+  .hcard-modal{max-height:88dvh;}
+
+  /* form campi mobile */
+  .form-field input,.form-field select,.form-field textarea{
+    font-size:16px; /* previene zoom automatico iOS */
+  }
+
+  /* Tastiera virtuale: impedisce scroll indesiderato */
+  .chat-input input{ font-size:16px; }
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark">HN</div>
+      <div>
+        <div class="brand-name">Hostess NOW</div>
+        <div class="brand-sub">web app — apri da link, senza installazione</div>
+      </div>
+    </div>
+    <div class="role-switch">
+      <button id="btn-hostess" class="active" onclick="setRole('hostess')">Lato Hostess</button>
+      <button id="btn-cliente" onclick="setRole('cliente')">Lato Cliente</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="side-info">
+      <div class="ey" id="info-ey">Come funziona</div>
+      <h3 id="info-title">Stai vedendo il punto di vista della Hostess</h3>
+      <p id="info-desc">Scorri i lavori disponibili e scegli quelli che ti interessano. Il match avviene solo se anche il cliente ti sceglie.</p>
+      <div class="legend">
+        <div class="legend-item"><span class="ldot" style="background:var(--fux)"></span>Swipe destra = preferenza inviata</div>
+        <div class="legend-item"><span class="ldot" style="background:var(--blu)"></span>Swipe sinistra = scarta</div>
+        <div class="legend-item"><span class="ldot" style="background:var(--ok)"></span>Match solo se entrambi si scelgono</div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-box"><div class="num" id="stat-cards">5</div><div class="lbl">Da valutare</div></div>
+        <div class="stat-box"><div class="num" id="stat-matches">0</div><div class="lbl">Match</div></div>
+      </div>
+    </div>
+
+    <div class="phone-shell">
+      <div class="phone">
+        <div class="notch"></div>
+
+      <!-- Top bar visibile solo su mobile -->
+      <div class="mobile-top-bar" style="display:none">
+        <div class="mobile-brand">
+          <div class="mobile-brand-mark">HN</div>
+          <div class="mobile-brand-name">Hostess NOW</div>
+        </div>
+        <div class="mobile-role-switch">
+          <button id="mbtn-hostess" class="active" onclick="setRole('hostess')">Hostess</button>
+          <button id="mbtn-cliente" onclick="setRole('cliente')">Cliente</button>
+        </div>
+      </div>
+
+      <div class="screen-hd">
+          <div class="screen-title" id="screen-title">Scopri<small id="screen-sub">Lavori vicino a te</small></div>
+          <div class="icon-btn" onclick="resetDemo()" title="Ricomincia demo">Ricomincia</div>
+        </div>
+
+        <!-- SWIPE -->
+        <div id="view-swipe">
+          <div class="card-stack" id="card-stack"></div>
+          <div class="action-row">
+            <div class="action-btn nope" onclick="swipeCurrent(-1)">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              <span class="btn-label">No</span>
+            </div>
+            <div class="action-btn info" onclick="showInfoToast()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="action-btn like" onclick="swipeCurrent(1)">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <span class="btn-label">Sì</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAP -->
+        <div id="view-map" style="display:none">
+          <div class="map-view">
+            <div class="map-filters-top">
+              <select id="filter-city" onchange="renderMap()"></select>
+              <select id="filter-cat" onchange="renderMap()"></select>
+            </div>
+            <div class="cal-scroll" id="cal-scroll"></div>
+            <div id="leaflet-map"></div>
+            <div class="map-results" id="map-results"></div>
+          </div>
+        </div>
+
+        <!-- MATCHES -->
+        <div id="view-matches" style="display:none">
+          <div class="match-list" id="match-list"></div>
+        </div>
+
+        <!-- CHAT -->
+        <div id="view-chat" style="display:none">
+          <div class="chat-view">
+            <div class="chat-head">
+              <img id="chat-avatar" src="" alt="">
+              <div><div class="cn" id="chat-name">—</div><div class="cs">Match attivo · potete scrivervi</div></div>
+            </div>
+            <div class="chat-body" id="chat-body"></div>
+            <div class="chat-input">
+              <input id="chat-text" placeholder="Scrivi un messaggio…" onkeydown="if(event.key==='Enter')sendChatDemo()">
+              <button class="chat-send" onclick="sendChatDemo()">Invia</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROFILE -->
+        <div id="view-profile" style="display:none">
+          <div class="profile-view" id="profile-view"></div>
+        </div>
+
+        <div id="toast-host"></div>
+
+        <div class="bottom-nav">
+          <div class="nav-item active" data-view="swipe" onclick="switchView('swipe')">
+            <span class="nav-item-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </span>
+            Scopri
+          </div>
+          <div class="nav-item" data-view="map" onclick="switchView('map')">
+            <span class="nav-item-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </span>
+            Mappa
+          </div>
+          <div class="nav-item" data-view="matches" onclick="switchView('matches')">
+            <span class="nav-item-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </span>
+            Match
+          </div>
+          <div class="nav-item" data-view="chat" onclick="switchView('chat')">
+            <span class="nav-item-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            Chat
+          </div>
+          <div class="nav-item" data-view="profile" onclick="switchView('profile')">
+            <span class="nav-item-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            Profilo
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="match-modal">
+    <div class="mtitle">Match!</div>
+    <div class="msub" id="modal-sub"></div>
+    <div class="match-avatars">
+      <img id="modal-av1" src="" alt=""><img id="modal-av2" src="" alt="">
+    </div>
+    <button class="mm-btn primary" onclick="goToChatFromModal()">Scrivi un messaggio</button>
+    <button class="mm-btn ghost" onclick="closeModal()">Continua a scorrere</button>
+  </div>
+</div>
+
+<!-- MODALE PAGAMENTO -->
+<div class="modal-overlay" id="pay-overlay">
+  <div class="pay-modal">
+    <div class="pay-modal-title">Pagamento piattaforma</div>
+    <div class="pay-modal-sub">Completa il pagamento per confermare il lavoro. La chat con la/le hostess si sblocca entro <b>24 ore</b> dalla ricezione del pagamento.</div>
+    <div class="pay-detail-box">
+      <div class="pay-detail-row"><span>Lavoro</span><b id="pay-job-title">—</b></div>
+      <div class="pay-detail-row"><span>Hostess</span><b id="pay-hostess-name">—</b></div>
+      <div class="pay-detail-row"><span>Commissione</span><b id="pay-amount">—</b></div>
+      <div class="pay-detail-row"><span>Sblocco chat</span><b>Entro 24 ore dal pagamento</b></div>
+    </div>
+    <div class="pay-method-label">Scegli il metodo di pagamento</div>
+    <div class="pay-methods">
+      <div class="pay-method active" onclick="selectPayMethod(this)">PayPal</div>
+      <div class="pay-method" onclick="selectPayMethod(this)">Bonifico bancario</div>
+    </div>
+    <!-- PAYPAL -->
+    <div id="pay-paypal-fields" class="pay-method-fields" style="display:block">
+      <div class="pay-info-box">Verrai reindirizzato al sito PayPal per completare il pagamento in modo sicuro. Potrai usare il tuo conto PayPal o una carta di credito/debito associata.</div>
+      <div class="form-field"><label>Email PayPal</label><input id="pp-email" type="email" placeholder="tuoemail@esempio.com"></div>
+    </div>
+    <!-- BONIFICO -->
+    <div id="pay-bonifico-fields" class="pay-method-fields" style="display:none">
+      <div class="pay-info-box">Effettua il bonifico alle coordinate qui sotto. La chat verrà sbloccata entro 24 ore dalla ricezione sul nostro conto.</div>
+      <div class="bonifico-detail">
+        <div class="bon-row"><span>Intestato a</span><b>Hostess NOW S.r.l.</b></div>
+        <div class="bon-row"><span>IBAN</span><b>IT60 X054 2811 1010 0000 1234 567</b></div>
+        <div class="bon-row"><span>Causale</span><b id="bon-causale">HNOW-—</b></div>
+        <div class="bon-row"><span>Banca</span><b>Intesa Sanpaolo</b></div>
+      </div>
+    </div>
+    <div id="pay-card-fields" style="display:none"></div>
+    <button class="pay-confirm-btn" onclick="simulatePay()">Conferma pagamento</button>
+    <button class="mm-btn ghost" style="margin-top:8px" onclick="closePayModal()">Annulla</button>
+  </div>
+</div>
+
+<!-- MODALE SCHEDA HOSTESS -->
+<div class="modal-overlay" id="hostess-card-overlay">
+  <div class="hcard-modal">
+    <div class="hcard-topbar">
+      <div style="font-family:'Fraunces',serif;font-style:italic;font-size:17px;">Scheda Hostess</div>
+      <button onclick="closeHostessCard()">Chiudi</button>
+    </div>
+    <div id="hcard-body"></div>
+  </div>
+</div>
+
+<!-- ZOOM FOTO -->
+<div id="hcard-zoom" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:100;align-items:center;justify-content:center;" onclick="closeZoom()">
+  <img style="max-width:92%;max-height:88vh;border-radius:12px;object-fit:contain;" src="" alt="">
+</div>
+
+<script>
+// ─── GENERATORI SVG INLINE (zero dipendenze esterne) ─────────────────────────
+function svgJob(label, color1, color2, icon){
+  const s=`<svg xmlns='http://www.w3.org/2000/svg' width='500' height='350'>
+    <defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'>
+      <stop offset='0%' stop-color='${color1}'/>
+      <stop offset='100%' stop-color='${color2}'/>
+    </linearGradient></defs>
+    <rect width='500' height='350' fill='url(#g)'/>
+    <rect width='500' height='350' fill='rgba(0,0,0,0.22)'/>
+    <text x='250' y='148' font-size='80' text-anchor='middle' dominant-baseline='middle'>${icon}</text>
+    <text x='250' y='230' font-family='sans-serif' font-size='20' font-weight='bold'
+      fill='rgba(255,255,255,0.95)' text-anchor='middle'>${label}</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+
+function svgAvatar(initials, color1, color2){
+  const s=`<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'>
+    <defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'>
+      <stop offset='0%' stop-color='${color1}'/>
+      <stop offset='100%' stop-color='${color2}'/>
+    </linearGradient></defs>
+    <rect width='200' height='200' fill='url(#g)'/>
+    <text x='100' y='100' font-family='sans-serif' font-size='72' font-weight='bold'
+      fill='rgba(255,255,255,0.95)' text-anchor='middle' dominant-baseline='middle'>${initials}</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+
+function svgAvatarTall(initials, color1, color2){
+  const s=`<svg xmlns='http://www.w3.org/2000/svg' width='500' height='600'>
+    <defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'>
+      <stop offset='0%' stop-color='${color1}'/>
+      <stop offset='100%' stop-color='${color2}'/>
+    </linearGradient></defs>
+    <rect width='500' height='600' fill='url(#g)'/>
+    <circle cx='250' cy='220' r='110' fill='rgba(255,255,255,0.15)'/>
+    <text x='250' y='220' font-family='sans-serif' font-size='110' font-weight='bold'
+      fill='rgba(255,255,255,0.95)' text-anchor='middle' dominant-baseline='middle'>${initials}</text>
+    <ellipse cx='250' cy='560' rx='160' ry='80' fill='rgba(255,255,255,0.1)'/>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+
+function svgJobHero(label, color1, color2, icon){
+  const s=`<svg xmlns='http://www.w3.org/2000/svg' width='600' height='350'>
+    <defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'>
+      <stop offset='0%' stop-color='${color1}'/>
+      <stop offset='100%' stop-color='${color2}'/>
+    </linearGradient></defs>
+    <rect width='600' height='350' fill='url(#g)'/>
+    <rect width='600' height='350' fill='rgba(0,0,0,0.18)'/>
+    <text x='300' y='148' font-size='80' text-anchor='middle' dominant-baseline='middle'>${icon}</text>
+    <text x='300' y='235' font-family='sans-serif' font-size='22' font-weight='bold'
+      fill='rgba(255,255,255,0.95)' text-anchor='middle'>${label}</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+
+// ─── DATI ────────────────────────────────────────────────────────────────────
+const COORDS = {Bari:[41.1171,16.8719],Roma:[41.9028,12.4964],Milano:[45.4642,9.19],Bologna:[44.4949,11.3426],Taranto:[40.4738,17.23],Napoli:[40.8518,14.2681],Torino:[45.0703,7.6869],Venezia:[45.4408,12.3155],Firenze:[43.7696,11.2558],Palermo:[38.1157,13.3615]};
+
+const jobs = [
+  {id:1,title:"Fiera del Levante",company:"Apulia Fiere srl",city:"Bari",isoDate:"2026-09-12",pay:"€90/giorno",
+   img:svgJob("Fiera del Levante","#1a0533","#6b21a8","🏛️"),
+   tags:["2 hostess","Inglese","Dress code formale"],category:"Hostess fieristica",paid:true,paidAt:"12 Giu 2026",paidAmount:"€540,00",
+   interest:[{name:"Giulia",img:svgAvatar("GR","#E91E8C","#9c1860"),stato:"match",confermata:true},{name:"Martina",img:svgAvatar("MB","#7c3aed","#4c1d95"),stato:"in attesa",confermata:false}]},
+  {id:2,title:"Lancio prodotto tech",company:"Novexa",city:"Milano",isoDate:"2026-10-03",pay:"€120/giorno",
+   img:svgJob("Lancio Prodotto Tech","#0f172a","#1e3a8a","🚀"),
+   tags:["Accoglienza VIP","Esperienza preferita"],category:"Accoglienza VIP",paid:false,paidAt:null,paidAmount:null,
+   interest:[{name:"Elena",img:svgAvatar("EC","#0ea5e9","#0369a1"),stato:"match",confermata:false}]},
+  {id:3,title:"Congresso medico",company:"MedConf Italia",city:"Roma",isoDate:"2026-10-20",pay:"€100/giorno",
+   img:svgJob("Congresso Medico","#042f2e","#065f46","🏥"),
+   tags:["Inglese fluente","Interpretariato base"],category:"Interpretariato",paid:false,paidAt:null,paidAmount:null,
+   interest:[{name:"Aurora",img:svgAvatar("AF","#10b981","#065f46"),stato:"in attesa",confermata:false}]},
+  {id:4,title:"Sfilata moda",company:"Studio Lumière",city:"Bari",isoDate:"2026-11-08",pay:"€110/serata",
+   img:svgJob("Sfilata Moda","#4a044e","#E91E8C","👗"),
+   tags:["Backstage","h min 170cm"],category:"Hostess fieristica",paid:false,paidAt:null,paidAmount:null,
+   interest:[]},
+  {id:5,title:"Evento aziendale",company:"GreenWorks spa",city:"Taranto",isoDate:"2026-11-15",pay:"€85/giorno",
+   img:svgJob("Evento Aziendale","#052e16","#166534","🏢"),
+   tags:["Reception","Pacchetto Office"],category:"Reception aziendale",paid:false,paidAt:null,paidAmount:null,
+   interest:[]}
+];
+
+const hostesses = [
+  {id:1,name:"Giulia",age:24,city:"Bari",domicilio:"Bari (BA)",
+   img:svgAvatarTall("GR","#E91E8C","#9c1860"),
+   foto:[svgAvatarTall("GR","#E91E8C","#9c1860"),svgAvatarTall("G","#c2185b","#7b1fa2"),svgAvatarTall("GR","#ad1457","#6a1b9a"),svgAvatarTall("R","#d81b60","#4a148c")],
+   tags:["Hostess fieristica","ITA/ENG","Disp. weekend"],category:"Hostess fieristica",isoDate:"2026-09-12",mutual:true,feedback:96,feedbackN:24,
+   bio:"Hostess con 3 anni di esperienza in fiere e congressi. Puntuale, professionale.",
+   esperienze:[{anno:"2025",ruolo:"Hostess fieristica",azienda:"Fiera del Levante"},{anno:"2024",ruolo:"Accoglienza congressi",azienda:"MedConf Italia"}]},
+  {id:2,name:"Aurora",age:27,city:"Roma",domicilio:"Roma (RM)",
+   img:svgAvatarTall("AF","#10b981","#065f46"),
+   foto:[svgAvatarTall("AF","#10b981","#065f46"),svgAvatarTall("A","#059669","#047857"),svgAvatarTall("AF","#34d399","#065f46"),svgAvatarTall("F","#6ee7b7","#064e3b")],
+   tags:["Promoter","ITA/FR","Congressi"],category:"Promoter",isoDate:"2026-10-20",mutual:false,feedback:91,feedbackN:18,
+   bio:"Promoter esperta con focus su congressi medici e scientifici. Inglese e francese fluenti.",
+   esperienze:[{anno:"2025",ruolo:"Promoter",azienda:"MedConf Roma"},{anno:"2023",ruolo:"Interprete",azienda:"EU Convention Centre"}]},
+  {id:3,name:"Elena",age:22,city:"Milano",domicilio:"Milano (MI)",
+   img:svgAvatarTall("EC","#0ea5e9","#0369a1"),
+   foto:[svgAvatarTall("EC","#0ea5e9","#0369a1"),svgAvatarTall("E","#38bdf8","#0284c7"),svgAvatarTall("EC","#7dd3fc","#0369a1"),svgAvatarTall("C","#bae6fd","#075985")],
+   tags:["Accoglienza VIP","ITA/ENG/SPA"],category:"Accoglienza VIP",isoDate:"2026-10-03",mutual:true,feedback:99,feedbackN:31,
+   bio:"Specializzata in accoglienza VIP per lanci di prodotto e eventi corporate. Trilingue.",
+   esperienze:[{anno:"2025",ruolo:"Hostess VIP",azienda:"Novexa Milano"},{anno:"2024",ruolo:"Brand ambassador",azienda:"Fashion Week Milano"}]},
+  {id:4,name:"Sara",age:26,city:"Bologna",domicilio:"Bologna (BO)",
+   img:svgAvatarTall("SM","#f59e0b","#92400e"),
+   foto:[svgAvatarTall("SM","#f59e0b","#92400e"),svgAvatarTall("S","#fbbf24","#78350f"),svgAvatarTall("SM","#fcd34d","#92400e"),svgAvatarTall("M","#fde68a","#451a03")],
+   tags:["Interprete","ITA/DE","Trasferte"],category:"Interpretariato",isoDate:"2026-11-08",mutual:false,feedback:88,feedbackN:12,
+   bio:"Interprete tedesco-italiano per congressi e fiere. Disponibile a trasferte in tutta Italia.",
+   esperienze:[{anno:"2025",ruolo:"Interprete DE/IT",azienda:"Bologna Fiere"},{anno:"2024",ruolo:"Hostess congressi",azienda:"Istituto Germanico"}]},
+  {id:5,name:"Martina",age:23,city:"Bari",domicilio:"Taranto (TA)",
+   img:svgAvatarTall("MB","#7c3aed","#4c1d95"),
+   foto:[svgAvatarTall("MB","#7c3aed","#4c1d95"),svgAvatarTall("M","#8b5cf6","#5b21b6"),svgAvatarTall("MB","#a78bfa","#4c1d95"),svgAvatarTall("B","#c4b5fd","#2e1065")],
+   tags:["Hostess eventi privati","ITA/ENG"],category:"Hostess eventi privati",isoDate:"2026-11-15",mutual:false,feedback:94,feedbackN:9,
+   bio:"Giovane hostess con esperienza in eventi privati e cerimonie. Sorridente e precisa.",
+   esperienze:[{anno:"2025",ruolo:"Hostess evento",azienda:"GreenWorks spa"},{anno:"2024",ruolo:"Assistente cerimonie",azienda:"Villa Romanazzi Carducci"}]}
+];
+
+let hostessProfile = {
+  nome:"Giulia",cognome:"Rossi",nascita:"2002-01-12",cf:"RSSGLI02A41A662X",iva:"07823410728",iban:"IT60X054281110100000123456",
+  altezza:"172",taglia:"42",capelli:"Castani",lingue:"Italiano, Inglese",
+  city:"Bari",zona:"Bari e provincia, trasferte regionali",domicilio:"Via Roma 14, 70121 Bari (BA)",
+  availFrom:"2026-09-10",availTo:"2026-09-28",
+  prefs:["Hostess fieristica","Accoglienza VIP"],
+  bio:"Hostess con 3 anni di esperienza in fiere e congressi. Puntuale, professionale, ottima presenza. Disponibile per trasferte in tutta la Puglia.",
+  esperienze:[
+    {anno:"2025",ruolo:"Hostess fieristica",azienda:"Fiera del Levante, Bari"},
+    {anno:"2024",ruolo:"Accoglienza congressi",azienda:"MedConf Italia, Roma"},
+    {anno:"2023",ruolo:"Promoter eventi privati",azienda:"Studio Lumière, Bari"}
+  ],
+  foto:[
+    svgAvatarTall("GR","#E91E8C","#9c1860"),
+    svgAvatarTall("G","#c2185b","#7b1fa2"),
+    svgAvatarTall("GR","#ad1457","#6a1b9a"),
+    svgAvatarTall("R","#d81b60","#4a148c")
+  ],
+  feedback:96,feedbackN:24
+};
+
+let clienteProfile = {
+  nome:"GreenWorks S.p.A.",piva:"04412390729",sdi:"M5UXCR1",pec:"amministrazione@pec.greenworks.it",
+  indirizzo:"Via Dante 22, 74121 Taranto (TA)",settore:"Energia rinnovabile",
+  referente:"Marco Conti",tel:"+39 099 123 4567",
+  feedback:100,feedbackN:9
+};
+
+const ALL_CAT = ["Hostess fieristica","Promoter","Accoglienza VIP","Interpretariato","Hostess eventi privati","Reception aziendale"];
+const MONTHS_IT = ["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"];
+
+// ─── STATO ───────────────────────────────────────────────────────────────────
+let role = 'hostess';
+let deck = [], idx = 0, matches = [], pending = [];
+let activeMatch = null;
+let chatMessages = {};
+let leafletMap = null, leafletMarkers = null;
+let profileSub = 'view';
+let selectedJobId = null;
+let selectedCalDate = null;
+let payingJobId = null; // job per cui è aperto il flusso di pagamento
+let hostessCardData = null; // hostess di cui si sta visualizzando la scheda
+
+function dataset(){ return role==='hostess' ? jobs : hostesses; }
+
+// ─── ROLE ─────────────────────────────────────────────────────────────────────
+function setRole(r){
+  role = r;
+  // desktop buttons
+  document.getElementById('btn-hostess').classList.toggle('active', r==='hostess');
+  document.getElementById('btn-cliente').classList.toggle('active', r==='cliente');
+  // mobile buttons
+  const mh=document.getElementById('mbtn-hostess');
+  const mc=document.getElementById('mbtn-cliente');
+  if(mh)mh.classList.toggle('active', r==='hostess');
+  if(mc)mc.classList.toggle('active', r==='cliente');
+  document.getElementById('info-title').textContent = r==='hostess' ? 'Stai vedendo il punto di vista della Hostess' : 'Stai vedendo il punto di vista del Cliente';
+  document.getElementById('info-desc').textContent = r==='hostess'
+    ? 'Scorri i lavori e scegli quelli che ti interessano. Il match avviene solo se anche il cliente ti seleziona.'
+    : 'Scorri i profili delle hostess disponibili. Il match avviene solo se anche lei ti sceglie.';
+  resetDemo();
+}
+
+function resetDemo(){
+  deck = dataset().slice();
+  idx = 0; matches = [];
+  pending.forEach(p=>clearTimeout(p.timer)); pending = [];
+  document.getElementById('stat-matches').textContent = '0';
+  document.getElementById('stat-cards').textContent = deck.length;
+  renderStack(); renderMatches();
+  populateMapSelects(); buildCalendar();
+  leafletMap = null; leafletMarkers = null;
+  const lm = document.getElementById('leaflet-map');
+  if(lm) lm.innerHTML = '';
+  switchView('swipe');
+}
+
+// ─── SWIPE ────────────────────────────────────────────────────────────────────
+function renderStack(){
+  const stack = document.getElementById('card-stack');
+  stack.innerHTML = '';
+  const visible = deck.slice(idx, idx+3).reverse();
+  if(!visible.length){
+    stack.innerHTML = '<div class="empty-state"><div class="ebig">Hai visto tutti!</div>Torna dopo o ricomincia la demo ↺</div>';
+    document.getElementById('stat-cards').textContent = 0; return;
+  }
+  document.getElementById('stat-cards').textContent = deck.length - idx;
+  visible.forEach((item, vi) => {
+    const isTop = (idx + visible.length - 1 - vi) === idx;
+    const card = document.createElement('div');
+    card.className = 'swipe-card';
+    card.style.cssText = `transform:scale(${1-(visible.length-1-vi)*.035}) translateY(${(visible.length-1-vi)*10}px);z-index:${vi+1}`;
+    if(role==='hostess'){
+      const d = fmtDate(item.isoDate);
+      card.innerHTML = `<img src="${item.img}" alt=""><div class="stamp like">SÌ</div><div class="stamp nope">NO</div>
+        <div class="card-info"><div class="name-row"><span class="cname">${item.title}</span></div>
+        <div class="cloc">${item.company} · ${item.city} · ${d} · ${item.pay}</div>
+        <div class="tag-row">${item.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>`;
+    } else {
+      card.innerHTML = `<img src="${item.img}" alt=""><div class="stamp like">SÌ</div><div class="stamp nope">NO</div>
+        <div class="card-info"><div class="name-row"><span class="cname">${item.name}</span><span class="cage">${item.age}</span></div>
+        <div class="cloc">${item.city} · ${item.category}</div>
+        <div class="tag-row">${item.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        <div class="tag-row" style="margin-top:8px"><span class="view-card-btn" onclick="openHostessCard(${item.id})">Vedi scheda completa</span></div></div>`;
+    }
+    if(isTop) enableDrag(card);
+    stack.appendChild(card);
+  });
+}
+
+function enableDrag(card){
+  let sx=0,sy=0,cx=0,dragging=false;
+  const ls=card.querySelector('.stamp.like'), ns=card.querySelector('.stamp.nope');
+  const down=(x,y)=>{dragging=true;sx=x;sy=y;card.style.transition='none';};
+  const move=(x,y)=>{if(!dragging)return;cx=x-sx;const rot=cx/14;card.style.transform=`translate(${cx}px,${(y-sy)*.15}px) rotate(${rot}deg)`;const op=Math.min(Math.abs(cx)/80,1);if(cx>0){ls.style.opacity=op;ns.style.opacity=0;}else{ns.style.opacity=op;ls.style.opacity=0;}};
+  const up=()=>{if(!dragging)return;dragging=false;card.style.transition='transform .35s ease,opacity .35s ease';Math.abs(cx)>100?finishSwipe(card,cx>0?1:-1):(card.style.transform='',ls.style.opacity=0,ns.style.opacity=0);};
+  card.addEventListener('mousedown',e=>down(e.clientX,e.clientY));
+  window.addEventListener('mousemove',e=>move(e.clientX,e.clientY));
+  window.addEventListener('mouseup',up);
+  card.addEventListener('touchstart',e=>{const t=e.touches[0];down(t.clientX,t.clientY);},{passive:true});
+  card.addEventListener('touchmove',e=>{const t=e.touches[0];move(t.clientX,t.clientY);},{passive:true});
+  card.addEventListener('touchend',up);
+}
+
+function swipeCurrent(dir){
+  const stack=document.getElementById('card-stack');
+  if(!stack.lastElementChild||deck.length-idx<=0)return;
+  finishSwipe(stack.lastElementChild,dir);
+}
+
+function finishSwipe(card,dir){
+  card.style.cssText+=`;transform:translate(${dir*500}px,-40px) rotate(${dir*30}deg);opacity:0`;
+  const item=deck[idx++];
+  setTimeout(()=>{renderStack();if(dir>0)handlePreference(item);},280);
+}
+
+function handlePreference(item){
+  const n=role==='hostess'?item.company:item.name;
+  showToast('pref',`Preferenza inviata per <b>${n}</b> — in attesa di risposta…`);
+  if(item.mutual){
+    setTimeout(()=>confirmMatch(item),600);
+  } else {
+    const timer=setTimeout(()=>{confirmMatch(item);showToast('match',`È un match con <b>${n}</b>!`);},4500+Math.random()*2500);
+    pending.push({item,timer});
+  }
+}
+
+function confirmMatch(item){
+  // collega il match al job corrispondente (lato hostess item=job, lato cliente item=hostess)
+  const jobId = role==='hostess' ? item.id : null;
+  const m={name:role==='hostess'?item.company:item.name,sub:role==='hostess'?item.title:item.city,img:item.img,id:Date.now()+Math.random(),jobId};
+  matches.unshift(m);
+  document.getElementById('stat-matches').textContent=matches.length;
+  renderMatches();
+  if(document.getElementById('view-swipe').style.display!=='none')openMatchModal(m);
+}
+
+function selectPayMethod(el){
+  document.querySelectorAll('.pay-method').forEach(m=>m.classList.remove('active'));
+  el.classList.add('active');
+  // Mostra/nasconde campi specifici per metodo
+  const isBonifico=el.textContent.includes('Bonifico');
+  const isPayPal=el.textContent.includes('PayPal');
+  document.getElementById('pay-card-fields').style.display='none';
+  document.getElementById('pay-bonifico-fields').style.display=isBonifico?'block':'none';
+  document.getElementById('pay-paypal-fields').style.display=isPayPal?'block':'none';
+}
+
+// ─── SCHEDA HOSTESS ───────────────────────────────────────────────────────────
+function openHostessCard(hostessId){
+  const h=hostesses.find(x=>x.id===hostessId);
+  if(!h){
+    // Potrebbe essere il profilo corrente (dalla pref nel dettaglio lavoro)
+    const hp=hostessProfile;
+    openHostessCardFromProfile(hp);
+    return;
+  }
+  hostessCardData=h;
+  renderHostessCard(h);
+  document.getElementById('hostess-card-overlay').classList.add('show');
+}
+
+function openHostessCardFromProfile(hp){
+  const h={
+    id:'profile',name:`${hp.nome} ${hp.cognome}`,age:'',city:hp.city,domicilio:hp.domicilio||hp.zona,
+    img:hp.foto?hp.foto[0]:svgAvatarTall('GR','#E91E8C','#9c1860'),
+    foto:hp.foto||[svgAvatarTall('GR','#E91E8C','#9c1860')],
+    tags:hp.prefs,category:hp.prefs[0]||'—',
+    bio:hp.bio,esperienze:hp.esperienze||[],
+    feedback:hp.feedback,feedbackN:hp.feedbackN
+  };
+  hostessCardData=h;
+  renderHostessCard(h);
+  document.getElementById('hostess-card-overlay').classList.add('show');
+}
+
+function closeHostessCard(){
+  document.getElementById('hostess-card-overlay').classList.remove('show');
+  hostessCardData=null;
+}
+
+function renderHostessCard(h){
+  const stars='★'.repeat(Math.round((h.feedback||90)/20))+'☆'.repeat(5-Math.round((h.feedback||90)/20));
+  document.getElementById('hcard-body').innerHTML=`
+    <!-- Galleria 4 foto -->
+    <div class="hcard-gallery">
+      ${(h.foto||[h.img]).map((f,i)=>`<img src="${f}" alt="foto ${i+1}" onclick="hcardZoom('${f}')">`).join('')}
+    </div>
+    <!-- Info principali -->
+    <div class="hcard-section">
+      <div class="hcard-name">${h.name}${h.age?' · '+h.age+' anni':''}</div>
+      <div class="hcard-city">${h.domicilio||h.city}</div>
+      <div class="hcard-rating">
+        <span class="hcard-stars">${stars}</span>
+        <span class="hcard-rating-val">${h.feedback||'—'}%</span>
+        <span class="hcard-rating-n">(${h.feedbackN||0} valutazioni)</span>
+      </div>
+    </div>
+    <!-- Descrizione -->
+    <div class="hcard-block">
+      <div class="hcard-label">Descrizione</div>
+      <div class="hcard-text">${h.bio||'Nessuna descrizione inserita.'}</div>
+    </div>
+    <!-- Mansioni -->
+    <div class="hcard-block">
+      <div class="hcard-label">Mansioni</div>
+      <div class="tag-row">${(h.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    </div>
+    <!-- Esperienze -->
+    <div class="hcard-block">
+      <div class="hcard-label">Esperienze</div>
+      ${(h.esperienze&&h.esperienze.length)?h.esperienze.map(e=>`
+        <div class="hcard-exp-row">
+          <div class="hcard-exp-year">${e.anno}</div>
+          <div><div class="hcard-exp-role">${e.ruolo}</div><div class="hcard-exp-co">${e.azienda}</div></div>
+        </div>`).join(''):'<div style="font-size:12px;color:var(--text-faint)">Nessuna esperienza inserita.</div>'}
+    </div>
+  `;
+}
+
+function hcardZoom(src){
+  const z=document.getElementById('hcard-zoom');
+  z.querySelector('img').src=src;
+  z.style.display='flex';
+}
+function closeZoom(){document.getElementById('hcard-zoom').style.display='none';}
+
+// ─── MATCHES ──────────────────────────────────────────────────────────────────
+function jobIsPaid(m){
+  // Cerca il job collegato al match
+  if(m.jobId){
+    const j=jobs.find(x=>x.id===m.jobId);
+    return j&&j.paid;
+  }
+  // lato cliente: cerca per nome del match (hostess) nei jobs pagati
+  return jobs.some(j=>j.paid&&(j.interest||[]).some(p=>p.name===m.name&&p.stato==='match'));
+}
+
+function renderMatches(){
+  const list=document.getElementById('match-list');
+  if(!matches.length){list.innerHTML='<div class="empty-state"><div class="ebig">Nessun match ancora</div>Inizia a scorrere e aspetta che anche l\'altra parte ti scelga.</div>';return;}
+  list.innerHTML=matches.map(m=>{
+    const paid=jobIsPaid(m);
+    const confermata=role==='hostess'&&m.jobId&&(()=>{const j=jobs.find(x=>x.id===m.jobId);return j&&j.paid&&(j.interest||[]).some(p=>p.name===hostessProfile.nome&&p.confermata);})();
+    return `
+    <div class="match-row">
+      <img src="${m.img}" alt="">
+      <div class="minfo">
+        <div class="mname">${m.name}</div>
+        <div class="mpreview">${m.sub}</div>
+        ${confermata?`<div class="match-confirmed-badge">Lavoro confermato</div>`:''}
+        ${!paid&&role==='hostess'?`<div class="chat-locked-label">Chat disponibile dopo il pagamento del cliente</div>`:''}
+      </div>
+      <div class="mact">
+        ${paid
+          ?`<button onclick="openChatFn('${m.id}')">Scrivi</button>`
+          :(role==='cliente'
+            ?`<button class="pay-now-btn" onclick="openPayModal('${m.id}')">Paga e sblocca chat</button>`
+            :`<button disabled class="locked-chat-btn">Chat bloccata</button>`)
+        }
+        <button class="badge-reset" onclick="resetMatch('${m.id}')">Rimuovi</button>
+      </div>
+    </div>`}).join('');
+}
+
+function resetMatch(mid){
+  matches=matches.filter(m=>String(m.id)!==String(mid));
+  document.getElementById('stat-matches').textContent=matches.length;
+  if(activeMatch&&String(activeMatch.id)===String(mid))activeMatch=null;
+  renderMatches();
+  showToast('pref','Match rimosso');
+}
+
+function openChatFn(mid){
+  const m=matches.find(x=>String(x.id)===String(mid));
+  if(!m)return;
+  if(!jobIsPaid(m)){
+    showToast('pref', role==='cliente'
+      ? 'Completa il pagamento per sbloccare la chat con questa hostess'
+      : 'La chat si sblocca non appena il cliente effettua il pagamento');
+    return;
+  }
+  openChat(m);switchView('chat');
+}
+
+// ─── PAGAMENTO ────────────────────────────────────────────────────────────────
+function openPayModal(mid){
+  const m=matches.find(x=>String(x.id)===String(mid));
+  if(!m)return;
+  // Cerca il job collegato a questo match tramite nome del match (hostess)
+  const job=jobs.find(j=>(j.interest||[]).some(p=>p.name===m.name&&p.stato==='match'));
+  payingJobId=job?job.id:null;
+  const jobTitle=job?job.title:m.sub;
+  const fee=job?computeFee(job.pay):'€ —';
+  document.getElementById('pay-job-title').textContent=jobTitle;
+  document.getElementById('pay-hostess-name').textContent=m.name;
+  document.getElementById('pay-amount').textContent=fee;
+  document.getElementById('pay-overlay').classList.add('show');
+}
+
+function openPayModalFromJob(jobId){
+  payingJobId=jobId;
+  const j=getJob(jobId);if(!j)return;
+  const matchedH=(j.interest||[]).filter(p=>p.stato==='match').map(p=>p.name).join(', ')||'—';
+  const fee=computeFee(j.pay);
+  document.getElementById('pay-job-title').textContent=j.title;
+  document.getElementById('pay-hostess-name').textContent=matchedH;
+  document.getElementById('pay-amount').textContent=fee;
+  const caus=document.getElementById('bon-causale');
+  if(caus)caus.textContent=`HNOW-${jobId}-${Date.now().toString(36).toUpperCase().slice(-4)}`;
+  document.getElementById('pay-overlay').classList.add('show');
+}
+
+function computeFee(payStr){
+  // Estrae il numero dal compenso e applica commissione piattaforma 10%
+  const num=parseInt((payStr||'').replace(/[^\d]/g,''))||90;
+  return `€${(num*0.10).toFixed(2).replace('.',',')} (commissione 10% sulla tariffa)`;
+}
+
+function closePayModal(){document.getElementById('pay-overlay').classList.remove('show');}
+
+function simulatePay(){
+  const method=document.querySelector('.pay-method.active')?.textContent||'';
+  const now=new Date();
+  const dateStr=`${now.getDate()} ${MONTHS_IT[now.getMonth()]} ${now.getFullYear()}`;
+  if(payingJobId){
+    const j=getJob(payingJobId);
+    if(j){
+      j.paid=true;
+      j.paidAt=dateStr;
+      j.payMethod=method.trim();
+      (j.interest||[]).forEach(p=>{if(p.stato==='match')p.confermata=true;});
+    }
+  }
+  closePayModal();
+  const msg=method.includes('Bonifico')
+    ? 'Richiesta bonifico inviata — la chat si sblocca entro 24h dalla ricezione'
+    : 'Pagamento PayPal ricevuto — la chat si sblocca entro 24h';
+  showToast('match',msg);
+  renderMatches();
+  if(profileSub==='detail'&&selectedJobId===payingJobId) renderProfile();
+  payingJobId=null;
+}
+const REPLIES=["Ciao! Ottimo, sono molto interessata.","Perfetto, quando possiamo sentirci per i dettagli?","Confermo la disponibilità per quella data!","Ottimo, ti scrivo domani con tutti i dettagli."];
+
+function openChat(m){
+  activeMatch=m;
+  document.getElementById('chat-avatar').src=m.img;
+  document.getElementById('chat-name').textContent=m.name;
+  if(!chatMessages[m.id])chatMessages[m.id]=[{from:'them',text:role==='hostess'?`Ciao! Abbiamo fatto match per "${m.sub}", sei ancora disponibile?`:`Ciao! Match avvenuto per ${m.sub}. Dimmi pure!`}];
+  renderChat();
+}
+
+function renderChat(){
+  if(!activeMatch)return;
+  const body=document.getElementById('chat-body');
+  body.innerHTML=(chatMessages[activeMatch.id]||[]).map(m=>`<div class="bubble ${m.from==='me'?'me':'them'}">${m.text}</div>`).join('');
+  body.scrollTop=body.scrollHeight;
+}
+
+function sendChatDemo(){
+  const input=document.getElementById('chat-text');
+  const text=input.value.trim();
+  if(!text||!activeMatch)return;
+  chatMessages[activeMatch.id].push({from:'me',text});
+  input.value='';renderChat();
+  setTimeout(()=>{chatMessages[activeMatch.id].push({from:'them',text:REPLIES[Math.floor(Math.random()*REPLIES.length)]});renderChat();},800);
+}
+
+// ─── MATCH MODAL ──────────────────────────────────────────────────────────────
+function openMatchModal(m){
+  document.getElementById('modal-sub').textContent=`Tu e la risorsa scelta vi siete scelti a vicenda`;
+  document.getElementById('modal-av1').src=role==='hostess'?svgAvatar('HN','#E91E8C','#7c3aed'):m.img;
+  document.getElementById('modal-av2').src=role==='hostess'?m.img:svgAvatar('C','#3D6BFF','#1e40af');
+  activeMatch=m;document.getElementById('modal-overlay').classList.add('show');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('show');}
+function goToChatFromModal(){closeModal();openChat(activeMatch);switchView('chat');}
+
+// ─── MAP ──────────────────────────────────────────────────────────────────────
+function populateMapSelects(){
+  const data=dataset();
+  const cities=['Tutte le città',...new Set(data.map(d=>d.city))];
+  const cats=['Tutte le mansioni',...new Set(data.map(d=>d.category))];
+  document.getElementById('filter-city').innerHTML=cities.map(c=>`<option>${c}</option>`).join('');
+  document.getElementById('filter-cat').innerHTML=cats.map(c=>`<option>${c}</option>`).join('');
+}
+
+function buildCalendar(){
+  const scroll=document.getElementById('cal-scroll');
+  scroll.innerHTML='';
+  const jobDates=new Set(dataset().map(d=>d.isoDate));
+  const today=new Date(2026,5,30);
+  // All button
+  const all=document.createElement('div');
+  all.className='cal-day active';all.id='cal-all';
+  all.innerHTML='<div class="cd-num">All</div><div class="cd-mon">date</div><div class="cd-dot"></div>';
+  all.onclick=()=>selectCalDay(null);
+  scroll.appendChild(all);
+  for(let i=0;i<180;i++){
+    const d=new Date(today);d.setDate(today.getDate()+i);
+    const iso=isoFmt(d);
+    const div=document.createElement('div');
+    div.className='cal-day'+(jobDates.has(iso)?' has-job':'');
+    div.dataset.iso=iso;
+    div.innerHTML=`<div class="cd-num">${d.getDate()}</div><div class="cd-mon">${MONTHS_IT[d.getMonth()]}</div><div class="cd-dot"></div>`;
+    div.onclick=()=>selectCalDay(iso);
+    scroll.appendChild(div);
+  }
+}
+
+function selectCalDay(iso){
+  selectedCalDate=iso;
+  document.querySelectorAll('.cal-day').forEach(el=>{
+    const isAll=el.id==='cal-all';
+    el.classList.toggle('active', iso===null?isAll:el.dataset.iso===iso);
+  });
+  renderMap();
+}
+
+function initMap(){
+  if(leafletMap)return;
+  leafletMap=L.map('leaflet-map',{zoomControl:false,attributionControl:false}).setView([42.5,12.8],5);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:18}).addTo(leafletMap);
+  leafletMarkers=L.layerGroup().addTo(leafletMap);
+}
+
+function renderMap(){
+  if(!leafletMap)return;
+  const data=dataset();
+  const cityF=document.getElementById('filter-city').value;
+  const catF=document.getElementById('filter-cat').value;
+  const filtered=data.filter(d=>
+    (cityF==='Tutte le città'||d.city===cityF)&&
+    (catF==='Tutte le mansioni'||d.category===catF)&&
+    (selectedCalDate===null||d.isoDate===selectedCalDate)
+  );
+  leafletMarkers.clearLayers();
+  const resultsEl=document.getElementById('map-results');
+  if(!filtered.length){
+    resultsEl.innerHTML=`<div class="empty-state" style="height:auto;padding:20px 10px"><div class="ebig" style="font-size:14px">Nessun lavoro trovato</div>${selectedCalDate?`Non ci sono lavori il <b>${fmtDate(selectedCalDate)}</b>. Prova un'altra data.`:'Prova a cambiare i filtri.'}</div>`;
+    return;
+  }
+  filtered.forEach(item=>{
+    const coords=COORDS[item.city]||[41.5,15];
+    const label=role==='hostess'?item.title:item.name;
+    const sub=role==='hostess'?`${item.company} · ${fmtDate(item.isoDate)}`:`${item.city} · ${fmtDate(item.isoDate)}`;
+    const marker=L.circleMarker(coords,{radius:9,color:'#fff',weight:2,fillColor:'#E91E8C',fillOpacity:.95});
+    marker.bindPopup(`<div class="map-pin-pop"><b>${label}</b><br>${sub}</div>`);
+    marker.addTo(leafletMarkers);
+  });
+  resultsEl.innerHTML=filtered.map(item=>`
+    <div class="map-result-row" onclick="focusMarker('${item.city}')">
+      <img src="${item.img}" alt="">
+      <div><div class="rname">${role==='hostess'?item.title:item.name}</div>
+      <div class="rsub">${item.city} · ${fmtDate(item.isoDate)}${role==='hostess'?' · '+item.pay:''}</div></div>
+    </div>`).join('');
+}
+
+function focusMarker(city){if(!leafletMap)return;const c=COORDS[city]||[41.5,15];leafletMap.flyTo(c,9,{duration:.6});}
+
+// ─── PROFILE ──────────────────────────────────────────────────────────────────
+function renderProfile(){
+  const el=document.getElementById('profile-view');
+  if(role==='hostess') renderHostessProfile(el);
+  else renderClienteProfile(el);
+}
+
+/* --- HOSTESS PROFILE --- */
+function renderHostessProfile(el){
+  if(profileSub==='edit') return renderHostessEdit(el);
+  if(profileSub==='editAvail') return renderHostessEditAvail(el);
+  const p=hostessProfile;
+  el.innerHTML=`
+    <div class="profile-hero">
+      <img src="${svgJobHero(p.nome+' '+p.cognome,'#E91E8C','#7c3aed','👩')}" alt="">
+      <div class="pname">${p.nome} ${p.cognome}</div>
+      <button class="edit-hero-btn" onclick="profileSub='edit';renderProfile()">Modifica profilo</button>
+    </div>
+    <div class="feedback-box">
+      <div class="feedback-circle" style="--pct:${p.feedback}"><span>${p.feedback}%</span></div>
+      <div class="feedback-text"><div class="ftitle">${p.feedback}% feedback positivi</div><div class="fsub">${p.feedbackN} valutazioni da clienti</div></div>
+    </div>
+    <div class="pblock">
+      <div class="pblock-hd"><div class="plabel">Galleria foto (${(p.foto||[]).length}/4)</div><button class="edit-inline" onclick="profileSub='edit';renderProfile()">Modifica</button></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+        ${(p.foto||[]).map((f,i)=>`<img src="${f}" alt="foto ${i+1}" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;cursor:pointer" onclick="hcardZoom('${f}')">`).join('')}
+        ${Array.from({length:Math.max(0,4-(p.foto||[]).length)}).map(()=>`<div style="aspect-ratio:3/4;background:var(--surface-3);border:2px dashed var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-faint)">Aggiungi foto</div>`).join('')}
+      </div>
+    </div>
+    <div class="pblock">
+      <div class="pblock-hd"><div class="plabel">Disponibilità</div><button class="edit-inline" onclick="profileSub='editAvail';renderProfile()">Modifica</button></div>
+      <span class="avail-chip">Libera dal ${fmtDate(p.availFrom)} al ${fmtDate(p.availTo)}</span>
+    </div>
+    <div class="pblock">
+      <div class="pblock-hd"><div class="plabel">Domicilio</div><button class="edit-inline" onclick="profileSub='edit';renderProfile()">Modifica</button></div>
+      <div class="pval">${p.domicilio||'—'}</div>
+    </div>
+    <div class="pblock">
+      <div class="pblock-hd"><div class="plabel">Descrizione breve</div><button class="edit-inline" onclick="profileSub='edit';renderProfile()">Modifica</button></div>
+      <div class="pval">${p.bio}</div>
+    </div>
+    <div class="pblock">
+      <div class="pblock-hd"><div class="plabel">Esperienze</div><button class="edit-inline" onclick="profileSub='edit';renderProfile()">Modifica</button></div>
+      ${(p.esperienze&&p.esperienze.length)?p.esperienze.map(e=>`
+        <div class="hcard-exp-row">
+          <div class="hcard-exp-year">${e.anno}</div>
+          <div><div class="hcard-exp-role">${e.ruolo}</div><div class="hcard-exp-co">${e.azienda}</div></div>
+        </div>`).join(''):'<div style="font-size:12px;color:var(--text-faint)">Nessuna esperienza aggiunta.</div>'}
+    </div>
+    <div class="pblock">
+      <div class="pblock-hd"><div class="plabel">Lavori confermati</div></div>
+      ${(()=>{
+        const confermati=jobs.filter(j=>j.paid&&(j.interest||[]).some(px=>px.confermata));
+        if(!confermati.length) return '<div style="font-size:12.5px;color:var(--text-faint)">Nessun lavoro confermato ancora. Appariranno qui dopo che il cliente ha pagato.</div>';
+        return confermati.map(j=>`
+          <div style="background:var(--ok-soft);border:1px solid rgba(34,201,122,.2);border-radius:10px;padding:10px 12px;margin-bottom:7px;">
+            <div style="font-weight:700;font-size:13px;color:#22C97A;margin-bottom:2px;">Lavoro confermato</div>
+            <div style="font-size:12.5px;color:var(--text)">${j.title}</div>
+            <div style="font-size:11px;color:var(--text-faint);margin-top:3px;">${j.company} · ${j.city} · ${fmtDate(j.isoDate)} · ${j.pay}</div>
+          </div>`).join('');
+      })()}
+    </div>
+    <div class="pblock">
+      <div class="pblock-hd"><div class="plabel">Mansioni preferite</div><button class="edit-inline" onclick="profileSub='edit';renderProfile()">Modifica</button></div>
+      <div class="chip-toggle">${ALL_CAT.map(c=>`<span class="chip-opt${p.prefs.includes(c)?' on':''}" onclick="togglePref('${c}')">${c}</span>`).join('')}</div>
+    </div>
+    <div class="pblock">
+      <div class="pblock-hd"><div class="plabel">Dati fisici</div><button class="edit-inline" onclick="profileSub='edit';renderProfile()">Modifica</button></div>
+      <div class="field-grid">
+        <div><div class="flabel">Altezza</div><div class="fval">${p.altezza} cm</div></div>
+        <div><div class="flabel">Taglia</div><div class="fval">${p.taglia}</div></div>
+        <div><div class="flabel">Capelli</div><div class="fval">${p.capelli}</div></div>
+        <div><div class="flabel">Lingue</div><div class="fval">${p.lingue}</div></div>
+      </div>
+    </div>
+    <div class="pblock">
+      <div class="pblock-hd"><div class="plabel">Dati fiscali</div><button class="edit-inline" onclick="profileSub='edit';renderProfile()">Modifica</button></div>
+      <div class="field-grid">
+        <div><div class="flabel">Cod. Fiscale</div><div class="fval">${p.cf}</div></div>
+        <div><div class="flabel">Partita IVA</div><div class="fval">${p.iva||'—'}</div></div>
+        <div class="full"><div class="flabel">IBAN</div><div class="fval">${p.iban}</div></div>
+      </div>
+    </div>`;
+}
+
+function renderHostessEdit(el){
+  const p=hostessProfile;
+  el.innerHTML=`
+    <div class="back-row" onclick="profileSub='view';renderProfile()">Indietro</div>
+    <div class="section-head" style="margin-top:0"><h4>Modifica profilo</h4></div>
+    <div class="form-row-2">
+      <div class="form-field"><label>Nome</label><input id="ef-nome" value="${p.nome}"></div>
+      <div class="form-field"><label>Cognome</label><input id="ef-cog" value="${p.cognome}"></div>
+    </div>
+    <div class="form-field"><label>Data di nascita</label><input id="ef-nasc" type="date" value="${p.nascita}"></div>
+    <div class="form-field"><label>Domicilio</label><input id="ef-dom" value="${p.domicilio||''}" placeholder="Via, Città (Prov.)"></div>
+    <div class="form-field"><label>Zona di lavoro</label><input id="ef-zona" value="${p.zona}"></div>
+    <div class="form-field"><label>Descrizione breve (visibile ai clienti)</label><textarea id="ef-bio">${p.bio}</textarea></div>
+    <div class="section-head"><h4>Foto profilo (max 4)</h4></div>
+    ${[0,1,2,3].map(i=>`
+    <div class="form-field"><label>Foto ${i+1} (URL immagine)</label><input id="ef-foto${i}" value="${(p.foto&&p.foto[i])||''}" placeholder="https://..."></div>`).join('')}
+    <div class="section-head"><h4>Esperienze</h4></div>
+    ${[0,1,2].map(i=>{const e=(p.esperienze&&p.esperienze[i])||{anno:'',ruolo:'',azienda:''};return `
+    <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:11px;padding:10px;margin-bottom:8px;">
+      <div class="form-row-2" style="margin-bottom:6px">
+        <div class="form-field" style="margin:0"><label>Anno</label><input id="ef-exp${i}y" value="${e.anno}" placeholder="2025" maxlength="4"></div>
+        <div class="form-field" style="margin:0"><label>Ruolo</label><input id="ef-exp${i}r" value="${e.ruolo}" placeholder="Es. Hostess fieristica"></div>
+      </div>
+      <div class="form-field" style="margin-bottom:0"><label>Azienda / Evento</label><input id="ef-exp${i}a" value="${e.azienda}" placeholder="Es. Fiera del Levante, Bari"></div>
+    </div>`;}).join('')}
+    <div class="section-head"><h4>Dati fisici</h4></div>
+    <div class="form-row-2">
+      <div class="form-field"><label>Altezza (cm)</label><input id="ef-alt" value="${p.altezza}"></div>
+      <div class="form-field"><label>Taglia</label><input id="ef-tag" value="${p.taglia}"></div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-field"><label>Capelli</label><input id="ef-cap" value="${p.capelli}"></div>
+      <div class="form-field"><label>Lingue</label><input id="ef-lin" value="${p.lingue}"></div>
+    </div>
+    <div class="section-head"><h4>Dati fiscali</h4></div>
+    <div class="form-field"><label>Codice Fiscale</label><input id="ef-cf" value="${p.cf}"></div>
+    <div class="form-row-2">
+      <div class="form-field"><label>Partita IVA</label><input id="ef-iva" value="${p.iva}"></div>
+      <div class="form-field"><label>IBAN</label><input id="ef-iban" value="${p.iban}"></div>
+    </div>
+    <button class="form-submit" onclick="saveHostessProfile()">Salva modifiche</button>
+    <button class="form-danger" onclick="profileSub='view';renderProfile()">Annulla</button>`;
+}
+
+function saveHostessProfile(){
+  const g=id=>{const el=document.getElementById(id);return el?el.value.trim():'';};
+  const foto=[0,1,2,3].map(i=>g(`ef-foto${i}`)).filter(Boolean);
+  const esperienze=[0,1,2].map(i=>({anno:g(`ef-exp${i}y`),ruolo:g(`ef-exp${i}r`),azienda:g(`ef-exp${i}a`)})).filter(e=>e.anno||e.ruolo||e.azienda);
+  hostessProfile={...hostessProfile,
+    nome:g('ef-nome'),cognome:g('ef-cog'),nascita:g('ef-nasc'),
+    bio:g('ef-bio'),domicilio:g('ef-dom'),zona:g('ef-zona'),
+    altezza:g('ef-alt'),taglia:g('ef-tag'),capelli:g('ef-cap'),lingue:g('ef-lin'),
+    cf:g('ef-cf'),iva:g('ef-iva'),iban:g('ef-iban'),
+    foto:foto.length?foto:hostessProfile.foto,
+    esperienze
+  };
+  profileSub='view';showToast('pref','Profilo aggiornato');renderProfile();
+}
+
+function renderHostessEditAvail(el){
+  const p=hostessProfile;
+  el.innerHTML=`
+    <div class="back-row" onclick="profileSub='view';renderProfile()">Indietro</div>
+    <div class="section-head" style="margin-top:0"><h4>Disponibilità</h4></div>
+    <div class="pblock">
+      <div class="plabel">Periodo disponibile</div>
+      <div class="avail-editor">
+        <div class="form-field"><label>Dal</label><input id="av-from" type="date" value="${p.availFrom}"></div>
+        <div class="form-field"><label>Al</label><input id="av-to" type="date" value="${p.availTo}"></div>
+      </div>
+    </div>
+    <div class="pblock">
+      <div class="pblock-hd"><div class="plabel">Preferenze mansioni</div></div>
+      <div class="chip-toggle">${ALL_CAT.map(c=>`<span class="chip-opt${p.prefs.includes(c)?' on':''}" onclick="togglePref('${c}')">${c}</span>`).join('')}</div>
+    </div>
+    <button class="form-submit" onclick="saveAvail()">Salva disponibilità</button>
+    <button class="form-danger" onclick="profileSub='view';renderProfile()">Annulla</button>`;
+}
+
+function saveAvail(){
+  hostessProfile.availFrom=document.getElementById('av-from').value;
+  hostessProfile.availTo=document.getElementById('av-to').value;
+  profileSub='view';showToast('pref','Disponibilità aggiornata');renderProfile();
+}
+
+function togglePref(c){
+  const prefs=hostessProfile.prefs;
+  if(prefs.includes(c)) hostessProfile.prefs=prefs.filter(x=>x!==c);
+  else hostessProfile.prefs.push(c);
+  renderProfile();
+}
+
+/* --- CLIENTE PROFILE --- */
+function renderClienteProfile(el){
+  if(profileSub==='editProfile') return renderClienteEditProfile(el);
+  if(profileSub==='newJob') return renderJobForm(el,null);
+  if(profileSub==='editJob'&&selectedJobId!==null) return renderJobForm(el,getJob(selectedJobId));
+  if(profileSub==='detail'&&selectedJobId!==null) return renderJobDetail(el,getJob(selectedJobId));
+  renderJobList(el);
+}
+
+function getJob(id){return jobs.find(j=>j.id===id);}
+
+function renderJobList(el){
+  const c=clienteProfile;
+  el.innerHTML=`
+    <div class="profile-hero">
+      <img src="${svgJobHero(c.nome,'#166534','#14532d','🏢')}" alt="">
+      <div class="pname">${c.nome}</div>
+      <button class="edit-hero-btn" onclick="profileSub='editProfile';renderProfile()">Modifica</button>
+    </div>
+    <div class="feedback-box">
+      <div class="feedback-circle" style="--pct:${c.feedback}"><span>${c.feedback}%</span></div>
+      <div class="feedback-text"><div class="ftitle">${c.feedback}% feedback positivi</div><div class="fsub">${c.feedbackN} valutazioni da hostess</div></div>
+    </div>
+    <div class="pblock">
+      <div class="pblock-hd"><div class="plabel">Dati aziendali</div><button class="edit-inline" onclick="profileSub='editProfile';renderProfile()">Modifica</button></div>
+      <div class="field-grid">
+        <div><div class="flabel">P.IVA</div><div class="fval">${c.piva}</div></div>
+        <div><div class="flabel">Cod. SDI</div><div class="fval">${c.sdi}</div></div>
+        <div class="full"><div class="flabel">PEC</div><div class="fval">${c.pec}</div></div>
+        <div class="full"><div class="flabel">Sede legale</div><div class="fval">${c.indirizzo}</div></div>
+        <div><div class="flabel">Referente</div><div class="fval">${c.referente}</div></div>
+        <div><div class="flabel">Tel</div><div class="fval">${c.tel}</div></div>
+      </div>
+    </div>
+    <div class="section-head"><h4>I tuoi lavori (${jobs.length})</h4><button class="add-btn" onclick="profileSub='newJob';selectedJobId=null;renderProfile()">+ Nuovo</button></div>
+    ${jobs.map(j=>{
+      const matched=(j.interest||[]).filter(p=>p.stato==='match').length;
+      const waiting=(j.interest||[]).filter(p=>p.stato==='in attesa').length;
+      return `<div class="job-row" onclick="profileSub='detail';selectedJobId=${j.id};renderProfile()">
+        <div class="jtop"><span class="jtitle">${j.title}</span><span class="jpay">${j.pay}</span></div>
+        <div class="jmeta">${j.city} · ${fmtDate(j.isoDate)} · ${j.category}</div>
+        <div class="jbadges">
+          ${j.paid?`<span class="jbadge paid">Pagato — chat attiva</span>`:''}
+          ${matched?`<span class="jbadge match">${matched} match</span>`:''}
+          ${waiting?`<span class="jbadge wait">${waiting} in attesa</span>`:''}
+          ${!matched&&!waiting?`<span class="jbadge none">Nessuna preferenza</span>`:''}
+        </div></div>`;
+    }).join('')}`;
+}
+
+function renderClienteEditProfile(el){
+  const c=clienteProfile;
+  el.innerHTML=`
+    <div class="back-row" onclick="profileSub='view';renderProfile()">Indietro</div>
+    <div class="section-head" style="margin-top:0"><h4>Modifica profilo aziendale</h4></div>
+    <div class="form-field"><label>Ragione sociale</label><input id="cp-nome" value="${c.nome}"></div>
+    <div class="form-row-2">
+      <div class="form-field"><label>P.IVA</label><input id="cp-piva" value="${c.piva}"></div>
+      <div class="form-field"><label>Cod. SDI</label><input id="cp-sdi" value="${c.sdi}"></div>
+    </div>
+    <div class="form-field"><label>PEC</label><input id="cp-pec" value="${c.pec}"></div>
+    <div class="form-field"><label>Sede legale</label><input id="cp-ind" value="${c.indirizzo}"></div>
+    <div class="form-field"><label>Settore</label><input id="cp-set" value="${c.settore}"></div>
+    <div class="form-row-2">
+      <div class="form-field"><label>Referente</label><input id="cp-ref" value="${c.referente}"></div>
+      <div class="form-field"><label>Telefono</label><input id="cp-tel" value="${c.tel}"></div>
+    </div>
+    <button class="form-submit" onclick="saveClienteProfile()">Salva</button>
+    <button class="form-danger" onclick="profileSub='view';renderProfile()">Annulla</button>`;
+}
+
+function saveClienteProfile(){
+  const g=id=>document.getElementById(id).value.trim();
+  clienteProfile={...clienteProfile,nome:g('cp-nome'),piva:g('cp-piva'),sdi:g('cp-sdi'),pec:g('cp-pec'),indirizzo:g('cp-ind'),settore:g('cp-set'),referente:g('cp-ref'),tel:g('cp-tel')};
+  profileSub='view';showToast('pref','Profilo aziendale aggiornato');renderProfile();
+}
+
+function renderJobDetail(el,j){
+  if(!j)return;
+  const interest=j.interest||[];
+  el.innerHTML=`
+    <div class="back-row" onclick="profileSub='view';selectedJobId=null;renderProfile()">Indietro</div>
+    <div class="profile-hero">
+      <img src="${j.img}" alt="${j.title}">
+      <div class="pname">${j.title}</div>
+      <button class="edit-hero-btn" onclick="profileSub='editJob';renderProfile()">Modifica</button>
+    </div>
+    <div class="pblock">
+      <div class="pblock-hd"><div class="plabel">Dettagli</div></div>
+      <div class="field-grid">
+        <div><div class="flabel">Città</div><div class="fval">${j.city}</div></div>
+        <div><div class="flabel">Data</div><div class="fval">${fmtDate(j.isoDate)}</div></div>
+        <div><div class="flabel">Compenso</div><div class="fval">${j.pay}</div></div>
+        <div><div class="flabel">Mansione</div><div class="fval">${j.category}</div></div>
+        <div class="full"><div class="flabel">Requisiti</div><div class="fval">${j.tags.join(' · ')}</div></div>
+      </div>
+    </div>
+    <div class="section-head"><h4>Preferenze ricevute (${interest.length})</h4></div>
+    ${!interest.length?'<div class="empty-state" style="height:auto;padding:16px 6px"><div class="ebig" style="font-size:13px">Nessuna preferenza ancora</div>Le hostess interessate compariranno qui.</div>':
+    interest.map((p,pi)=>`
+      <div class="pref-row">
+        <img src="${p.img}" alt="">
+        <div class="prinfo"><div class="prname">${p.name} <span class="view-card-btn" style="font-size:10px;margin-left:6px" onclick="openHostessCard(${(hostesses.find(h=>h.name===p.name)||{id:'profile'}).id})">Vedi scheda</span></div><div class="prstate ${p.stato==='match'?'match':'wait'}">${p.stato==='match'?'Match confermato':'In attesa di tua risposta'}</div>
+        ${p.confermata?`<div class="confirmed-badge">Lavoro confermato — chat attiva</div>`:''}</div>
+        <div class="pract">
+          ${p.stato!=='match'?`<button onclick="reactInterest(${j.id},${pi},true)" title="Accetta">Accetta</button><button onclick="reactInterest(${j.id},${pi},false)" title="Rifiuta">Rifiuta</button>`
+          :`<button onclick="reactInterest(${j.id},${pi},'reset')" title="Annulla match" style="color:rgba(255,100,100,.7)">Annulla match</button>`}
+        </div>
+      </div>`).join('')}
+
+    <div class="pay-section">
+      <div class="pay-section-hd">Pagamento piattaforma</div>
+      ${j.paid
+        ?`<div class="pay-done-box">
+            <div class="pay-done-title">Pagamento completato</div>
+            <div class="pay-done-sub">Effettuato il ${j.paidAt} · ${j.paidAmount||computeFee(j.pay)}</div>
+            <div class="pay-done-sub" style="margin-top:4px">La chat con le hostess selezionate è attiva</div>
+          </div>`
+        :((j.interest||[]).some(p=>p.stato==='match')
+          ?`<div class="pay-pending-box">
+              <div class="pay-pending-title">Chat bloccata — pagamento richiesto</div>
+              <div class="pay-pending-sub">Per comunicare con le hostess in match devi completare il pagamento della commissione di piattaforma (10% sulla tariffa giornaliera).</div>
+              <button class="pay-btn" onclick="openPayModalFromJob(${j.id})">Procedi al pagamento</button>
+            </div>`
+          :`<div class="pay-pending-box" style="opacity:.5">
+              <div class="pay-pending-title">Nessun match ancora</div>
+              <div class="pay-pending-sub">Il pagamento si attiva quando almeno una hostess ha fatto match con questo lavoro.</div>
+            </div>`
+        )
+      }
+    </div>
+
+    <button class="form-danger" style="margin-top:14px" onclick="deleteJob(${j.id})">Elimina questo lavoro</button>`;
+}
+
+function reactInterest(jid,pi,action){
+  const j=getJob(jid);if(!j)return;
+  if(action===true){j.interest[pi].stato='match';showToast('match',`Match confermato con <b>${j.interest[pi].name}</b>!`);}
+  else if(action===false){j.interest.splice(pi,1);}
+  else if(action==='reset'){j.interest[pi].stato='in attesa';showToast('pref','Match resettato a "In attesa"');}
+  renderProfile();
+}
+
+function deleteJob(jid){
+  const idx=jobs.findIndex(j=>j.id===jid);
+  if(idx!==-1){jobs.splice(idx,1);showToast('pref','Lavoro eliminato');}
+  profileSub='view';selectedJobId=null;renderProfile();
+}
+
+function renderJobForm(el,j){
+  const isEdit=!!j;
+  el.innerHTML=`
+    <div class="back-row" onclick="profileSub=${isEdit?"'detail'":"'view'"};renderProfile()">Indietro</div>
+    <div class="section-head" style="margin-top:0"><h4>${isEdit?'Modifica lavoro':'Nuovo lavoro'}</h4></div>
+    <div class="form-field"><label>Titolo evento</label><input id="jf-title" value="${isEdit?j.title:''}" placeholder="Es. Hostess per fiera"></div>
+    <div class="form-row-2">
+      <div class="form-field"><label>Città</label>
+        <select id="jf-city">${Object.keys(COORDS).map(c=>`<option${isEdit&&j.city===c?' selected':''}>${c}</option>`).join('')}</select>
+      </div>
+      <div class="form-field"><label>Data</label><input id="jf-date" type="date" value="${isEdit?j.isoDate:''}"></div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-field"><label>Compenso</label><input id="jf-pay" value="${isEdit?j.pay:''}" placeholder="€/giorno"></div>
+      <div class="form-field"><label>Mansione</label>
+        <select id="jf-cat">${ALL_CAT.map(c=>`<option${isEdit&&j.category===c?' selected':''}>${c}</option>`).join('')}</select>
+      </div>
+    </div>
+    <div class="form-field"><label>N° hostess richieste</label><input id="jf-num" type="number" value="${isEdit?(j.tags[0]||1):1}" min="1" max="20"></div>
+    <div class="form-field"><label>Requisiti / note</label><textarea id="jf-notes">${isEdit?j.tags.join(', '):''}</textarea></div>
+    <button class="form-submit" onclick="saveJob(${isEdit?j.id:'null'})">${isEdit?'Salva modifiche':'Pubblica lavoro'}</button>
+    <button class="form-danger" onclick="profileSub=${isEdit?"'detail'":"'view'"};renderProfile()">Annulla</button>`;
+}
+
+function saveJob(jid){
+  const g=id=>document.getElementById(id).value.trim();
+  const title=g('jf-title')||'Nuovo evento';
+  const city=g('jf-city');
+  const isoDate=g('jf-date')||isoFmt(new Date());
+  const pay=g('jf-pay')||'Da concordare';
+  const category=g('jf-cat');
+  const notes=g('jf-notes');
+  const tags=notes?notes.split(',').map(s=>s.trim()).filter(Boolean):['Dettagli da definire'];
+  const coords=COORDS[city]||[41.5,15];
+  if(jid!==null&&jid!==undefined&&jid!=='null'){
+    const j=getJob(jid);
+    if(j){Object.assign(j,{title,city,isoDate,pay,category,tags,lat:coords[0],lng:coords[1]});showToast('pref',`Lavoro <b>${title}</b> aggiornato ✓`);}
+  } else {
+    const newId=Date.now();
+    jobs.unshift({id:newId,title,company:clienteProfile.nome,city,isoDate,pay,img:svgJob(title,'#1a0533','#4c1d95','📋'),tags,category,lat:coords[0],lng:coords[1],mutual:false,interest:[]});
+    selectedJobId=newId;
+    showToast('pref',`Lavoro <b>${title}</b> pubblicato`);
+  }
+  profileSub='view';selectedJobId=null;renderProfile();
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function showToast(type,html){
+  const host=document.getElementById('toast-host');
+  const el=document.createElement('div');el.className='toast '+type;
+  el.innerHTML=`<div class="tico">${type==='match'?'Match':'OK'}</div><div class="ttext">${html}</div>`;
+  host.appendChild(el);
+  setTimeout(()=>{el.style.cssText+='transition:opacity .3s,transform .3s;opacity:0;transform:translateY(8px)';setTimeout(()=>el.remove(),300);},3000);
+}
+
+// ─── SWITCH VIEW ──────────────────────────────────────────────────────────────
+function switchView(view){
+  ['swipe','map','matches','chat','profile'].forEach(v=>{
+    document.getElementById('view-'+v).style.display=v===view?'block':'none';
+  });
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===view));
+  const T={
+    swipe:['Scopri',role==='hostess'?'Lavori vicino a te':'Hostess disponibili'],
+    map:['Mappa',role==='hostess'?'Lavori in tutta Italia':'Hostess in Italia'],
+    matches:['I tuoi match','Interesse reciproco confermato'],
+    chat:['Chat',activeMatch?'Con '+activeMatch.name:'Seleziona un match'],
+    profile:['Profilo',role==='hostess'?'Il tuo profilo':'La tua azienda']
+  };
+  document.getElementById('screen-title').innerHTML=T[view][0]+'<small>'+T[view][1]+'</small>';
+  if(view==='profile'){profileSub='view';renderProfile();}
+  if(view==='chat'&&activeMatch)renderChat();
+  if(view==='map'){setTimeout(()=>{initMap();renderMap();leafletMap&&leafletMap.invalidateSize();},30);}
+}
+
+function showInfoToast(){showToast('pref','Trascina la card o usa i pulsanti per esprimere la tua preferenza');}
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function fmtDate(iso){
+  if(!iso)return'—';
+  const [y,m,d]=iso.split('-').map(Number);
+  return `${d} ${['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'][m-1]} ${y}`;
+}
+function isoFmt(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0');return`${y}-${m}-${dd}`;}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+const isMobile = window.innerWidth <= 768 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+if(isMobile){
+  // Attiva mobile top bar
+  const mtb = document.querySelector('.mobile-top-bar');
+  if(mtb) mtb.style.display = 'flex';
+  // Previeni doppio-tap zoom iOS
+  document.addEventListener('touchend', e => { e.preventDefault(); e.target.click(); }, {passive:false, capture:false});
+  // Blocca scroll di default sul body (già fixed)
+  document.body.style.overflow = 'hidden';
+}
+
+setRole('hostess');
+</script>
+</body>
+</html>
