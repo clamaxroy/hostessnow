@@ -393,9 +393,10 @@ header.top{display:flex;align-items:center;justify-content:space-between;flex-wr
   .screen-title small{font-size:11px;}
   .icon-btn{font-size:10px;padding:0 10px;height:28px;}
 
-  /* Contenuto viste — fill disponibile */
+  /* Contenuto viste — fill disponibile, min-height:0 critico per iOS */
   #view-swipe,#view-map,#view-matches,#view-chat,#view-profile{
     flex:1;
+    min-height:0;          /* CRITICO: senza questo flex non crea scroll su iOS */
     overflow:hidden;
     display:flex;
     flex-direction:column;
@@ -404,6 +405,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;flex-wr
   /* CARD STACK mobile */
   .card-stack{
     flex:1;
+    min-height:0;
     height:auto !important;
     margin:0 12px 8px;
   }
@@ -444,8 +446,9 @@ header.top{display:flex;align-items:center;justify-content:space-between;flex-wr
   /* MATCH LIST mobile */
   .match-list{
     flex:1;
+    min-height:0;
     height:auto !important;
-    overflow-y:auto;
+    overflow-y:scroll;
     -webkit-overflow-scrolling:touch;
     padding:0 4px;
   }
@@ -453,29 +456,42 @@ header.top{display:flex;align-items:center;justify-content:space-between;flex-wr
   /* CHAT mobile */
   .chat-view{
     flex:1;
+    min-height:0;
     height:auto !important;
     padding:0 8px;
   }
   .chat-body{
+    overflow-y:scroll;
     -webkit-overflow-scrolling:touch;
   }
 
-  /* PROFILE mobile */
+  /* PROFILE mobile — scroll col dito */
   .profile-view{
     flex:1;
+    min-height:0;
     height:auto !important;
-    overflow-y:auto;
+    overflow-y:scroll;           /* scroll (non auto) più affidabile su iOS */
     -webkit-overflow-scrolling:touch;
-    padding:0 6px 16px;
+    overscroll-behavior:contain; /* previene scroll del body sotto */
+    padding:0 6px 24px;
   }
 
   /* MAP mobile */
   .map-view{
     flex:1;
+    min-height:0;
     height:auto !important;
     padding:8px 12px 0;
+    overflow-y:scroll;
+    -webkit-overflow-scrolling:touch;
   }
-  #leaflet-map{ height:180px; }
+  #leaflet-map{ height:180px;flex-shrink:0; }
+  .map-results{
+    flex:1;
+    min-height:0;
+    overflow-y:scroll;
+    -webkit-overflow-scrolling:touch;
+  }
 
   /* TOAST mobile */
   #toast-host{
@@ -718,63 +734,83 @@ header.top{display:flex;align-items:center;justify-content:space-between;flex-wr
 </div>
 
 <script>
-// ─── GENERATORI SVG INLINE (zero dipendenze esterne) ─────────────────────────
-function svgJob(label, color1, color2, icon){
-  const s=`<svg xmlns='http://www.w3.org/2000/svg' width='500' height='350'>
+// ─── GENERATORI SVG INLINE — base64, zero emoji, iOS compatible ──────────────
+function svgEncode(s){
+  // base64 è più affidabile di encodeURIComponent su iOS Safari
+  return 'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(s)));
+}
+
+function svgJob(label, c1, c2, shape){
+  // shape: 'circle'|'diamond'|'wave'|'grid'|'arch'
+  const shapes={
+    circle:`<circle cx='250' cy='145' r='70' fill='none' stroke='rgba(255,255,255,0.35)' stroke-width='18'/>
+            <circle cx='250' cy='145' r='40' fill='rgba(255,255,255,0.2)'/>`,
+    diamond:`<polygon points='250,80 330,150 250,220 170,150' fill='none' stroke='rgba(255,255,255,0.35)' stroke-width='14'/>
+             <polygon points='250,105 305,150 250,195 195,150' fill='rgba(255,255,255,0.18)'/>`,
+    wave:`<path d='M60,130 Q130,80 200,130 Q270,180 340,130 Q410,80 440,110' fill='none' stroke='rgba(255,255,255,0.4)' stroke-width='14' stroke-linecap='round'/>
+          <path d='M60,160 Q130,110 200,160 Q270,210 340,160 Q410,110 440,140' fill='none' stroke='rgba(255,255,255,0.2)' stroke-width='10' stroke-linecap='round'/>`,
+    grid:`<rect x='160' y='80' width='55' height='55' rx='8' fill='none' stroke='rgba(255,255,255,0.35)' stroke-width='10'/>
+          <rect x='225' y='80' width='55' height='55' rx='8' fill='rgba(255,255,255,0.2)' stroke='rgba(255,255,255,0.35)' stroke-width='10'/>
+          <rect x='160' y='145' width='55' height='55' rx='8' fill='rgba(255,255,255,0.2)' stroke='rgba(255,255,255,0.35)' stroke-width='10'/>
+          <rect x='225' y='145' width='55' height='55' rx='8' fill='none' stroke='rgba(255,255,255,0.35)' stroke-width='10'/>`,
+    arch:`<path d='M170,210 L170,130 Q170,80 250,80 Q330,80 330,130 L330,210' fill='none' stroke='rgba(255,255,255,0.38)' stroke-width='16' stroke-linecap='round'/>
+          <line x1='150' y1='212' x2='350' y2='212' stroke='rgba(255,255,255,0.3)' stroke-width='12' stroke-linecap='round'/>`
+  };
+  return svgEncode(`<svg xmlns='http://www.w3.org/2000/svg' width='500' height='350'>
     <defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'>
-      <stop offset='0%' stop-color='${color1}'/>
-      <stop offset='100%' stop-color='${color2}'/>
+      <stop offset='0%' stop-color='${c1}'/><stop offset='100%' stop-color='${c2}'/>
     </linearGradient></defs>
     <rect width='500' height='350' fill='url(#g)'/>
-    <rect width='500' height='350' fill='rgba(0,0,0,0.22)'/>
-    <text x='250' y='148' font-size='80' text-anchor='middle' dominant-baseline='middle'>${icon}</text>
-    <text x='250' y='230' font-family='sans-serif' font-size='20' font-weight='bold'
-      fill='rgba(255,255,255,0.95)' text-anchor='middle'>${label}</text>
-  </svg>`;
-  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+    <rect width='500' height='350' fill='rgba(0,0,0,0.18)'/>
+    ${shapes[shape]||shapes.circle}
+    <text x='250' y='272' font-family='Arial,sans-serif' font-size='19' font-weight='bold'
+      fill='rgba(255,255,255,0.92)' text-anchor='middle'>${label}</text>
+  </svg>`);
 }
 
-function svgAvatar(initials, color1, color2){
-  const s=`<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'>
+function svgAvatar(initials, c1, c2){
+  return svgEncode(`<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'>
     <defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'>
-      <stop offset='0%' stop-color='${color1}'/>
-      <stop offset='100%' stop-color='${color2}'/>
+      <stop offset='0%' stop-color='${c1}'/><stop offset='100%' stop-color='${c2}'/>
     </linearGradient></defs>
     <rect width='200' height='200' fill='url(#g)'/>
-    <text x='100' y='100' font-family='sans-serif' font-size='72' font-weight='bold'
+    <text x='100' y='100' font-family='Arial,sans-serif' font-size='72' font-weight='bold'
       fill='rgba(255,255,255,0.95)' text-anchor='middle' dominant-baseline='middle'>${initials}</text>
-  </svg>`;
-  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+  </svg>`);
 }
 
-function svgAvatarTall(initials, color1, color2){
-  const s=`<svg xmlns='http://www.w3.org/2000/svg' width='500' height='600'>
+function svgAvatarTall(initials, c1, c2){
+  return svgEncode(`<svg xmlns='http://www.w3.org/2000/svg' width='500' height='600'>
     <defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'>
-      <stop offset='0%' stop-color='${color1}'/>
-      <stop offset='100%' stop-color='${color2}'/>
+      <stop offset='0%' stop-color='${c1}'/><stop offset='100%' stop-color='${c2}'/>
     </linearGradient></defs>
     <rect width='500' height='600' fill='url(#g)'/>
-    <circle cx='250' cy='220' r='110' fill='rgba(255,255,255,0.15)'/>
-    <text x='250' y='220' font-family='sans-serif' font-size='110' font-weight='bold'
-      fill='rgba(255,255,255,0.95)' text-anchor='middle' dominant-baseline='middle'>${initials}</text>
-    <ellipse cx='250' cy='560' rx='160' ry='80' fill='rgba(255,255,255,0.1)'/>
-  </svg>`;
-  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+    <circle cx='250' cy='210' r='120' fill='rgba(255,255,255,0.13)'/>
+    <circle cx='250' cy='210' r='80' fill='rgba(255,255,255,0.1)'/>
+    <text x='250' y='210' font-family='Arial,sans-serif' font-size='120' font-weight='bold'
+      fill='rgba(255,255,255,0.92)' text-anchor='middle' dominant-baseline='middle'>${initials}</text>
+    <ellipse cx='250' cy='570' rx='170' ry='75' fill='rgba(0,0,0,0.18)'/>
+  </svg>`);
 }
 
-function svgJobHero(label, color1, color2, icon){
-  const s=`<svg xmlns='http://www.w3.org/2000/svg' width='600' height='350'>
+function svgJobHero(label, c1, c2, shape){
+  return svgEncode(`<svg xmlns='http://www.w3.org/2000/svg' width='600' height='350'>
     <defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'>
-      <stop offset='0%' stop-color='${color1}'/>
-      <stop offset='100%' stop-color='${color2}'/>
+      <stop offset='0%' stop-color='${c1}'/><stop offset='100%' stop-color='${c2}'/>
     </linearGradient></defs>
     <rect width='600' height='350' fill='url(#g)'/>
     <rect width='600' height='350' fill='rgba(0,0,0,0.18)'/>
-    <text x='300' y='148' font-size='80' text-anchor='middle' dominant-baseline='middle'>${icon}</text>
-    <text x='300' y='235' font-family='sans-serif' font-size='22' font-weight='bold'
-      fill='rgba(255,255,255,0.95)' text-anchor='middle'>${label}</text>
-  </svg>`;
-  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+    <circle cx='300' cy='148' r='75' fill='none' stroke='rgba(255,255,255,0.3)' stroke-width='16'/>
+    <circle cx='300' cy='148' r='42' fill='rgba(255,255,255,0.15)'/>
+    <text x='300' y='148' font-family='Arial,sans-serif' font-size='36' font-weight='bold'
+      fill='rgba(255,255,255,0.9)' text-anchor='middle' dominant-baseline='middle'>${initials(label)}</text>
+    <text x='300' y='245' font-family='Arial,sans-serif' font-size='22' font-weight='bold'
+      fill='rgba(255,255,255,0.92)' text-anchor='middle'>${label}</text>
+  </svg>`);
+}
+
+function initials(str){
+  return str.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
 }
 
 // ─── DATI ────────────────────────────────────────────────────────────────────
@@ -782,23 +818,23 @@ const COORDS = {Bari:[41.1171,16.8719],Roma:[41.9028,12.4964],Milano:[45.4642,9.
 
 const jobs = [
   {id:1,title:"Fiera del Levante",company:"Apulia Fiere srl",city:"Bari",isoDate:"2026-09-12",pay:"€90/giorno",
-   img:svgJob("Fiera del Levante","#1a0533","#6b21a8","🏛️"),
+   img:svgJob("Fiera del Levante","#1a0533","#6b21a8","arch"),
    tags:["2 hostess","Inglese","Dress code formale"],category:"Hostess fieristica",paid:true,paidAt:"12 Giu 2026",paidAmount:"€540,00",
    interest:[{name:"Giulia",img:svgAvatar("GR","#E91E8C","#9c1860"),stato:"match",confermata:true},{name:"Martina",img:svgAvatar("MB","#7c3aed","#4c1d95"),stato:"in attesa",confermata:false}]},
   {id:2,title:"Lancio prodotto tech",company:"Novexa",city:"Milano",isoDate:"2026-10-03",pay:"€120/giorno",
-   img:svgJob("Lancio Prodotto Tech","#0f172a","#1e3a8a","🚀"),
+   img:svgJob("Lancio Prodotto Tech","#0f172a","#1e3a8a","diamond"),
    tags:["Accoglienza VIP","Esperienza preferita"],category:"Accoglienza VIP",paid:false,paidAt:null,paidAmount:null,
    interest:[{name:"Elena",img:svgAvatar("EC","#0ea5e9","#0369a1"),stato:"match",confermata:false}]},
   {id:3,title:"Congresso medico",company:"MedConf Italia",city:"Roma",isoDate:"2026-10-20",pay:"€100/giorno",
-   img:svgJob("Congresso Medico","#042f2e","#065f46","🏥"),
+   img:svgJob("Congresso Medico","#042f2e","#065f46","wave"),
    tags:["Inglese fluente","Interpretariato base"],category:"Interpretariato",paid:false,paidAt:null,paidAmount:null,
    interest:[{name:"Aurora",img:svgAvatar("AF","#10b981","#065f46"),stato:"in attesa",confermata:false}]},
   {id:4,title:"Sfilata moda",company:"Studio Lumière",city:"Bari",isoDate:"2026-11-08",pay:"€110/serata",
-   img:svgJob("Sfilata Moda","#4a044e","#E91E8C","👗"),
+   img:svgJob("Sfilata Moda","#4a044e","#E91E8C","circle"),
    tags:["Backstage","h min 170cm"],category:"Hostess fieristica",paid:false,paidAt:null,paidAmount:null,
    interest:[]},
   {id:5,title:"Evento aziendale",company:"GreenWorks spa",city:"Taranto",isoDate:"2026-11-15",pay:"€85/giorno",
-   img:svgJob("Evento Aziendale","#052e16","#166534","🏢"),
+   img:svgJob("Evento Aziendale","#052e16","#166534","grid"),
    tags:["Reception","Pacchetto Office"],category:"Reception aziendale",paid:false,paidAt:null,paidAmount:null,
    interest:[]}
 ];
@@ -1331,7 +1367,7 @@ function renderHostessProfile(el){
   const p=hostessProfile;
   el.innerHTML=`
     <div class="profile-hero">
-      <img src="${svgJobHero(p.nome+' '+p.cognome,'#E91E8C','#7c3aed','👩')}" alt="">
+      <img src="${svgJobHero(p.nome+' '+p.cognome,'#E91E8C','#7c3aed','circle')}" alt="">
       <div class="pname">${p.nome} ${p.cognome}</div>
       <button class="edit-hero-btn" onclick="profileSub='edit';renderProfile()">Modifica profilo</button>
     </div>
@@ -1509,7 +1545,7 @@ function renderJobList(el){
   const c=clienteProfile;
   el.innerHTML=`
     <div class="profile-hero">
-      <img src="${svgJobHero(c.nome,'#166534','#14532d','🏢')}" alt="">
+      <img src="${svgJobHero(c.nome,'#166534','#14532d','grid')}" alt="">
       <div class="pname">${c.nome}</div>
       <button class="edit-hero-btn" onclick="profileSub='editProfile';renderProfile()">Modifica</button>
     </div>
@@ -1682,7 +1718,7 @@ function saveJob(jid){
     if(j){Object.assign(j,{title,city,isoDate,pay,category,tags,lat:coords[0],lng:coords[1]});showToast('pref',`Lavoro <b>${title}</b> aggiornato ✓`);}
   } else {
     const newId=Date.now();
-    jobs.unshift({id:newId,title,company:clienteProfile.nome,city,isoDate,pay,img:svgJob(title,'#1a0533','#4c1d95','📋'),tags,category,lat:coords[0],lng:coords[1],mutual:false,interest:[]});
+    jobs.unshift({id:newId,title,company:clienteProfile.nome,city,isoDate,pay,img:svgJob(title,'#1a0533','#4c1d95','circle'),tags,category,lat:coords[0],lng:coords[1],mutual:false,interest:[]});
     selectedJobId=newId;
     showToast('pref',`Lavoro <b>${title}</b> pubblicato`);
   }
